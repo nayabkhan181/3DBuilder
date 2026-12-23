@@ -1,0 +1,3585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Builder — Interactive 3D Modeling Studio</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            studio: {
+              bg: '#F8FAFC',
+              panel: '#FFFFFF',
+              elevated: '#F1F5F9',
+              card: '#F8FAFC',
+              border: '#E2E8F0',
+              hover: '#EFF6FF',
+              selected: '#DBEAFE',
+              text: '#334155',
+              muted: '#64748B',
+              accent: '#60A5FA',
+              primary: '#3B82F6',
+              success: '#22C55E',
+              error: '#EF4444',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Custom Studio Light Theme Styles -->
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #F8FAFC;
+      color: #334155;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    input, textarea, select {
+      user-select: text;
+    }
+
+    /* Custom subtle light scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F8FAFC;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+
+    /* Range slider styling */
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: #E2E8F0;
+      height: 5px;
+      border-radius: 9999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #3B82F6;
+      cursor: pointer;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #60A5FA;
+    }
+
+    /* Color picker styling */
+    input[type="color"] {
+      -webkit-appearance: none;
+      border: none;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper {
+      padding: 0;
+    }
+    input[type="color"]::-webkit-color-swatch {
+      border: 1px solid #E2E8F0;
+      border-radius: 6px;
+    }
+
+    /* Number input spinner removal for clean CAD look */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+
+    /* Drag-over canvas highlight */
+    .canvas-drop-active {
+      box-shadow: inset 0 0 0 3px #60A5FA;
+    }
+
+    /* Toast animation */
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.96);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .toast-enter {
+      animation: toastIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+  </style>
+
+  <!-- Three.js Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body class="h-screen w-screen flex flex-col bg-[#F8FAFC] text-[#334155] antialiased">
+
+  <!-- ==================== TOP TOOLBAR ==================== -->
+  <header class="w-full h-14 shrink-0 bg-[#FFFFFF] border-b border-[#E2E8F0] px-4 flex items-center gap-3 z-30 shadow-sm overflow-x-auto">
+    <!-- 1. Logo and Website Name -->
+    <div class="flex items-center gap-2.5 shrink-0">
+      <div class="w-8 h-8 rounded-lg bg-[#3B82F6] flex items-center justify-center shadow-sm shrink-0">
+        <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
+          <line x1="12" y1="22.08" x2="12" y2="12"/>
+        </svg>
+      </div>
+      <span class="font-bold text-sm tracking-tight text-[#334155] whitespace-nowrap">3D Builder</span>
+    </div>
+
+    <div class="h-6 w-px bg-[#E2E8F0] shrink-0"></div>
+
+    <!-- 2. Model Name Input & 3. Saved Status -->
+    <div class="flex items-center gap-2.5 shrink-0">
+      <input
+        id="project-name-input"
+        type="text"
+        value="Untitled Model"
+        title="Click to rename current model"
+        class="w-44 sm:w-48 bg-[#F8FAFC] hover:bg-[#EFF6FF] focus:bg-[#FFFFFF] border border-[#E2E8F0] focus:border-[#3B82F6] rounded-lg px-3 py-1.5 text-xs font-medium text-[#334155] outline-none transition"
+      />
+      <span id="save-status-badge" class="shrink-0 whitespace-nowrap text-[11px] text-[#15803D] font-medium inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#22C55E]/10 border border-[#22C55E]/20">
+        <span class="w-1.5 h-1.5 rounded-full bg-[#22C55E]"></span>
+        Saved
+      </span>
+    </div>
+
+    <div class="h-6 w-px bg-[#E2E8F0] shrink-0"></div>
+
+    <!-- 4–6. New, Save, Load -->
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="btn-new" title="New Project" class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition">
+        <svg class="w-4 h-4 text-[#3B82F6] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        <span>New Project</span>
+      </button>
+      <button id="btn-save" title="Save Project to LocalStorage (Ctrl+S)" class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition">
+        <svg class="w-4 h-4 text-[#22C55E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        <span>Save Project</span>
+      </button>
+      <button id="btn-load" title="Load / Manage Saved Projects" class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition">
+        <svg class="w-4 h-4 text-amber-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        <span>Load Project</span>
+      </button>
+    </div>
+
+    <div class="h-6 w-px bg-[#E2E8F0] shrink-0"></div>
+
+    <!-- 7–9. Undo, Redo, Delete -->
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="btn-undo" title="Undo (Ctrl+Z)" disabled class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+        <span>Undo</span>
+      </button>
+      <button id="btn-redo" title="Redo (Ctrl+Y)" disabled class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+        <span>Redo</span>
+      </button>
+      <button id="btn-delete" title="Delete Selected Object (Del)" disabled class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EF4444]/10 border border-[#EF4444]/25 text-[#EF4444] disabled:opacity-40 disabled:pointer-events-none transition">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+        <span>Delete</span>
+      </button>
+    </div>
+
+    <div class="h-6 w-px bg-[#E2E8F0] shrink-0"></div>
+
+    <!-- 10–11. Import Model & Export Model -->
+    <div class="flex items-center gap-2 shrink-0">
+      <button id="btn-import-json" title="Import JSON Model" class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition">
+        <svg class="w-4 h-4 text-[#64748B] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>Import Model</span>
+      </button>
+      <button id="btn-export" title="Export Model as JSON" class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 rounded-lg text-xs font-semibold bg-[#3B82F6] hover:bg-[#2563EB] text-white shadow-sm transition">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Export Model</span>
+      </button>
+      <input id="json-file-input" type="file" accept=".json,application/json" class="hidden" />
+    </div>
+  </header>
+
+  <!-- ==================== MAIN 3-PANEL WORKSPACE ==================== -->
+  <div class="flex-1 flex min-h-0 overflow-hidden bg-[#F8FAFC]">
+
+    <!-- LEFT SIDEBAR: Components Library & Scene Objects -->
+    <aside id="left-sidebar" class="w-64 lg:w-72 shrink-0 bg-[#FFFFFF] border-r border-[#E2E8F0] flex flex-col min-h-0 transition-all duration-200 ease-in-out overflow-hidden">
+      <!-- Slim Collapsed Rail (shown when Left Panel is collapsed) -->
+      <div id="left-collapsed-rail" class="hidden flex-1 flex flex-col items-center py-3 gap-4 bg-[#FFFFFF]">
+        <button id="btn-expand-left-panel" title="Expand Panel" class="w-7 h-7 rounded-lg bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] hover:text-[#3B82F6] flex items-center justify-center transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+        <span class="text-[11px] font-semibold uppercase tracking-widest text-[#64748B] [writing-mode:vertical-rl] rotate-180 select-none">Components</span>
+      </div>
+
+      <!-- Expanded Left Sidebar Content -->
+      <div id="left-expanded-content" class="flex-1 flex flex-col min-h-0 min-w-[16rem]">
+        <!-- Sidebar Header & Search -->
+        <div class="p-3 border-b border-[#E2E8F0] space-y-2">
+          <div class="flex items-center justify-between gap-1">
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-[#64748B] truncate">Components Library</h2>
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="btn-expand-all" title="Expand all categories" class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#F1F5F9] hover:bg-[#EFF6FF] text-[#64748B] hover:text-[#3B82F6] transition">Expand</button>
+              <button id="btn-collapse-all" title="Collapse all categories" class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#F1F5F9] hover:bg-[#EFF6FF] text-[#64748B] hover:text-[#3B82F6] transition">Collapse</button>
+              <button id="btn-collapse-left-panel" title="Collapse Panel" class="w-6 h-6 rounded-md hover:bg-[#EFF6FF] text-[#64748B] hover:text-[#3B82F6] flex items-center justify-center transition ml-0.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="relative">
+            <svg class="w-3.5 h-3.5 text-[#64748B] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input
+              id="component-search"
+              type="text"
+              placeholder="Search 90+ components & categories..."
+              class="w-full bg-[#F1F5F9] border border-[#E2E8F0] focus:border-[#3B82F6] focus:bg-[#FFFFFF] rounded-lg pl-8 pr-7 py-1.5 text-xs text-[#334155] placeholder-[#64748B] outline-none transition"
+            />
+            <button id="clear-search-btn" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#334155]">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Categorized Components List -->
+        <div id="components-container" class="flex-1 overflow-y-auto p-3 space-y-4">
+          <!-- Populated dynamically by JS -->
+        </div>
+
+        <!-- Scene Hierarchy Panel (Bottom of Left Sidebar — Independently Collapsible) -->
+        <div id="scene-objects-panel" class="h-48 shrink-0 border-t border-[#E2E8F0] flex flex-col bg-[#F8FAFC] transition-all duration-200 ease-in-out overflow-hidden">
+          <div class="h-9 shrink-0 px-3 border-b border-[#E2E8F0] flex items-center justify-between bg-[#FFFFFF]">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Scene Objects</span>
+              <span id="scene-object-count" class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#F1F5F9] text-[#334155] border border-[#E2E8F0]">0</span>
+            </div>
+            <button id="btn-toggle-scene-objects" title="Minimize Panel" class="w-6 h-6 rounded-md hover:bg-[#EFF6FF] text-[#64748B] hover:text-[#3B82F6] flex items-center justify-center transition">
+              <svg id="scene-objects-arrow" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+          </div>
+          <div id="scene-hierarchy-list" class="flex-1 overflow-y-auto p-1.5 space-y-0.5">
+            <!-- Populated dynamically by JS -->
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER: 3D Workspace / Canvas -->
+    <main id="viewport-wrapper" class="flex-1 relative bg-[#F1F5F9] min-w-0 min-h-0 overflow-hidden">
+      <!-- Three.js Canvas Mount -->
+      <div id="canvas-container" class="w-full h-full cursor-grab active:cursor-grabbing"></div>
+
+      <!-- Floating Top-Left Transform & View Controls -->
+      <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5 z-10 pointer-events-auto">
+        <div class="bg-[#FFFFFF]/95 backdrop-blur-md border border-[#E2E8F0] rounded-xl p-1 flex items-center gap-0.5 shadow-sm">
+          <button data-transform-mode="translate" title="Move Tool (W)" class="transform-mode-btn active px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition bg-[#3B82F6] text-white">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+            <span class="hidden sm:inline">Move</span>
+          </button>
+          <button data-transform-mode="rotate" title="Rotate Tool (E)" class="transform-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition text-[#334155] hover:bg-[#EFF6FF]">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+            <span class="hidden sm:inline">Rotate</span>
+          </button>
+          <button data-transform-mode="scale" title="Scale Tool (R)" class="transform-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition text-[#334155] hover:bg-[#EFF6FF]">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            <span class="hidden sm:inline">Scale</span>
+          </button>
+        </div>
+
+        <div class="bg-[#FFFFFF]/95 backdrop-blur-md border border-[#E2E8F0] rounded-xl p-1 flex items-center gap-0.5 shadow-sm">
+          <button id="btn-toggle-snap" title="Toggle Snap (0.5 units / 15°)" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#334155] hover:bg-[#EFF6FF] transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l-4-4 4-4"/><path d="M18 9l4 4-4 4"/><path d="M2 11h20"/></svg>
+            <span class="hidden md:inline">Snap</span>
+          </button>
+          <button id="btn-reset-camera" title="Reset Camera View" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#334155] hover:bg-[#EFF6FF] transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span class="hidden md:inline">Reset View</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Drop Overlay Hint -->
+      <div id="drop-overlay" class="hidden absolute inset-0 bg-[#EFF6FF]/75 border-2 border-dashed border-[#60A5FA] pointer-events-none flex items-center justify-center z-20">
+        <div class="bg-[#FFFFFF] border border-[#60A5FA] rounded-xl px-5 py-3 shadow-lg text-sm font-medium text-[#334155]">
+          Drop component onto the 3D working surface
+        </div>
+      </div>
+    </main>
+
+    <!-- RIGHT SIDEBAR: Properties & Settings -->
+    <aside id="right-sidebar" class="w-72 lg:w-80 shrink-0 bg-[#FFFFFF] border-l border-[#E2E8F0] flex flex-col min-h-0 transition-all duration-200 ease-in-out overflow-hidden">
+      <!-- Slim Collapsed Rail (shown when Right Panel is collapsed) -->
+      <div id="right-collapsed-rail" class="hidden flex-1 flex flex-col items-center py-3 gap-4 bg-[#FFFFFF]">
+        <button id="btn-expand-right-panel" title="Expand Panel" class="w-7 h-7 rounded-lg bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] hover:text-[#3B82F6] flex items-center justify-center transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+        <span class="text-[11px] font-semibold uppercase tracking-widest text-[#64748B] [writing-mode:vertical-rl] select-none">Properties</span>
+      </div>
+
+      <!-- Expanded Right Sidebar Content -->
+      <div id="right-expanded-content" class="flex-1 flex flex-col min-h-0 min-w-[18rem]">
+        <div class="px-4 py-3 border-b border-[#E2E8F0] flex items-center justify-between gap-2 shrink-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <button id="btn-collapse-right-panel" title="Collapse Panel" class="w-6 h-6 rounded-md hover:bg-[#EFF6FF] text-[#64748B] hover:text-[#3B82F6] flex items-center justify-center transition shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-[#64748B] truncate">Properties &amp; Settings</h2>
+          </div>
+          <span id="selected-type-badge" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#DBEAFE] text-[#1D4ED8] border border-[#60A5FA]/40 shrink-0"></span>
+        </div>
+
+        <!-- Scrollable Right Sidebar Body -->
+        <div class="flex-1 overflow-y-auto p-3.5 space-y-4">
+          <!-- Editing Actions -->
+          <div class="bg-[#F1F5F9] rounded-xl p-3 border border-[#E2E8F0] space-y-2">
+            <h3 class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Editing Actions</h3>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button id="btn-copy" title="Copy Selected Object (Ctrl+C)" disabled class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Copy</span>
+              </button>
+              <button id="btn-paste" title="Paste Object (Ctrl+V)" disabled class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+                <span>Paste</span>
+              </button>
+              <button id="btn-duplicate" title="Duplicate Selected Object (Ctrl+D)" disabled class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+                <span>Duplicate</span>
+              </button>
+              <button id="btn-group" title="Group Selected Objects (Ctrl+G — Shift+Click to multi-select)" disabled class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
+                <svg class="w-3.5 h-3.5 text-[#3B82F6] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M10 6.5h4a2 2 0 0 1 2 2v5.5"/><path d="M6.5 10v4a2 2 0 0 0 2 2H14"/></svg>
+                <span>Group</span>
+              </button>
+              <button id="btn-ungroup" title="Ungroup Selected Group (Ctrl+Shift+G)" disabled class="col-span-2 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
+                <svg class="w-3.5 h-3.5 text-[#64748B] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><line x1="10" y1="14" x2="14" y2="10"/></svg>
+                <span>Ungroup</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Empty State (No Object Selected) -->
+          <div id="properties-empty" class="flex flex-col items-center justify-center py-8 px-4 text-center bg-[#F8FAFC] rounded-xl border border-dashed border-[#E2E8F0]">
+            <div class="w-11 h-11 rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] flex items-center justify-center mb-2.5 text-[#64748B]">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+            </div>
+            <p class="text-xs font-semibold text-[#334155]">No Object Selected</p>
+            <p class="text-[11px] text-[#64748B] mt-1 leading-relaxed">Click any object in the 3D workspace or drag a component from the left library to edit its properties.</p>
+          </div>
+
+          <!-- 2–8. Active Object Properties Form -->
+          <div id="properties-form" class="hidden space-y-4">
+            <!-- 2. Selected Object Information -->
+            <div class="bg-[#F1F5F9] rounded-xl p-3 border border-[#E2E8F0] space-y-1.5">
+              <label class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Selected Object Information</label>
+              <input id="prop-name" type="text" class="w-full bg-[#FFFFFF] border border-[#E2E8F0] focus:border-[#3B82F6] rounded-lg px-3 py-1.5 text-xs font-medium text-[#334155] outline-none transition" />
+            </div>
+
+        <!-- Position X, Y, Z -->
+        <div class="bg-[#F1F5F9] rounded-xl p-3 border border-[#E2E8F0] space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Position</label>
+            <span class="text-[10px] font-mono text-[#64748B]">units</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
+              <span class="px-2 py-1.5 text-[11px] font-mono font-semibold text-rose-600 bg-rose-50 border-r border-[#E2E8F0]">X</span>
+              <input id="prop-pos-x" type="number" step="0.1" class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+            </div>
+            <div class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
+              <span class="px-2 py-1.5 text-[11px] font-mono font-semibold text-emerald-600 bg-emerald-50 border-r border-[#E2E8F0]">Y</span>
+              <input id="prop-pos-y" type="number" step="0.1" class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+            </div>
+            <div class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
+              <span class="px-2 py-1.5 text-[11px] font-mono font-semibold text-blue-600 bg-blue-50 border-r border-[#E2E8F0]">Z</span>
+              <input id="prop-pos-z" type="number" step="0.1" class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Rotation X, Y, Z -->
+        <div class="bg-[#F1F5F9] rounded-xl p-3 border border-[#E2E8F0] space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Rotation</label>
+            <span class="text-[10px] font-mono text-[#64748B]">degrees</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
+              <span class="px-2 py-1.5 text-[11px] font-mono font-semibold text-rose-600 bg-rose-50 border-r border-[#E2E8F0]">X</span>
+              <input id="prop-rot-x" type="number" step="5" class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+            </div>
+            <div class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
+              <span class="px-2 py-1.5 text-[11px] font-mono font-semibold text-emerald-600 bg-emerald-50 border-r border-[#E2E8F0]">Y</span>
+              <input id="prop-rot-y" type="number" step="5" class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+            </div>
+            <div class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
+              <span class="px-2 py-1.5 text-[11px] font-mono font-semibold text-blue-600 bg-blue-50 border-r border-[#E2E8F0]">Z</span>
+              <input id="prop-rot-z" type="number" step="5" class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Dimensions: Width, Height, Depth -->
+        <div class="bg-[#F1F5F9] rounded-xl p-3 border border-[#E2E8F0] space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Dimensions</label>
+            <span class="text-[10px] font-mono text-[#64748B]">W / H / D</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="space-y-1">
+              <span class="block text-[10px] text-[#64748B]">Width</span>
+              <input id="prop-dim-w" type="number" step="0.1" min="0.05" class="w-full bg-[#FFFFFF] border border-[#E2E8F0] focus:border-[#3B82F6] rounded-lg px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+            </div>
+            <div class="space-y-1">
+              <span class="block text-[10px] text-[#64748B]">Height</span>
+              <input id="prop-dim-h" type="number" step="0.1" min="0.05" class="w-full bg-[#FFFFFF] border border-[#E2E8F0] focus:border-[#3B82F6] rounded-lg px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+            </div>
+            <div class="space-y-1">
+              <span class="block text-[10px] text-[#64748B]">Depth</span>
+              <input id="prop-dim-d" type="number" step="0.1" min="0.05" class="w-full bg-[#FFFFFF] border border-[#E2E8F0] focus:border-[#3B82F6] rounded-lg px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Scale Controls -->
+        <div class="bg-[#F1F5F9] rounded-xl p-3 border border-[#E2E8F0] space-y-2">
+          <div class="flex items-center justify-between">
+            <label class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Scale</label>
+            <label class="inline-flex items-center gap-1.5 text-[11px] text-[#64748B] cursor-pointer">
+              <input id="prop-scale-uniform" type="checkbox" class="rounded border-[#E2E8F0] bg-[#FFFFFF] text-[#3B82F6] focus:ring-0" />
+              <span>Uniform</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
+              <span class="px-2 py-1.5 text-[11px] font-mono font-semibold text-rose-600 bg-rose-50 border-r border-[#E2E8F0]">X</span>
+              <input id="prop-scale-x" type="number" step="0.1" min="0.05" class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+            </div>
+            <div class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
+              <span class="px-2 py-1.5 text-[11px] font-mono font-semibold text-emerald-600 bg-emerald-50 border-r border-[#E2E8F0]">Y</span>
+              <input id="prop-scale-y" type="number" step="0.1" min="0.05" class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+            </div>
+            <div class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
+              <span class="px-2 py-1.5 text-[11px] font-mono font-semibold text-blue-600 bg-blue-50 border-r border-[#E2E8F0]">Z</span>
+              <input id="prop-scale-z" type="number" step="0.1" min="0.05" class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Color & Appearance -->
+        <div class="bg-[#F1F5F9] rounded-xl p-3 border border-[#E2E8F0] space-y-3">
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] block">Color &amp; Material</label>
+
+          <!-- Color Picker + Hex + Presets -->
+          <div class="flex items-center gap-2.5">
+            <input id="prop-color" type="color" value="#3b82f6" class="w-9 h-9 rounded-lg shrink-0" />
+            <input id="prop-color-hex" type="text" value="#3b82f6" maxlength="7" class="flex-1 bg-[#FFFFFF] border border-[#E2E8F0] focus:border-[#3B82F6] rounded-lg px-2.5 py-1.5 text-xs font-mono uppercase text-[#334155] outline-none" />
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button data-swatch="#3b82f6" class="w-5 h-5 rounded-md bg-[#3b82f6] border border-[#E2E8F0] hover:scale-110 transition"></button>
+            <button data-swatch="#10b981" class="w-5 h-5 rounded-md bg-[#10b981] border border-[#E2E8F0] hover:scale-110 transition"></button>
+            <button data-swatch="#f59e0b" class="w-5 h-5 rounded-md bg-[#f59e0b] border border-[#E2E8F0] hover:scale-110 transition"></button>
+            <button data-swatch="#ef4444" class="w-5 h-5 rounded-md bg-[#ef4444] border border-[#E2E8F0] hover:scale-110 transition"></button>
+            <button data-swatch="#8b5cf6" class="w-5 h-5 rounded-md bg-[#8b5cf6] border border-[#E2E8F0] hover:scale-110 transition"></button>
+            <button data-swatch="#ec4899" class="w-5 h-5 rounded-md bg-[#ec4899] border border-[#E2E8F0] hover:scale-110 transition"></button>
+            <button data-swatch="#e2e8f0" class="w-5 h-5 rounded-md bg-[#e2e8f0] border border-[#CBD5E1] hover:scale-110 transition"></button>
+            <button data-swatch="#475569" class="w-5 h-5 rounded-md bg-[#475569] border border-[#E2E8F0] hover:scale-110 transition"></button>
+          </div>
+
+          <!-- Material Preset -->
+          <div class="space-y-1.5">
+            <span class="text-[11px] text-[#64748B]">Material Finish</span>
+            <select id="prop-material-type" class="w-full bg-[#FFFFFF] border border-[#E2E8F0] focus:border-[#3B82F6] rounded-lg px-2.5 py-1.5 text-xs text-[#334155] outline-none">
+              <option value="standard">Standard (Balanced)</option>
+              <option value="matte">Matte (Clay / Chalk)</option>
+              <option value="glossy">Glossy (Plastic / Lacquer)</option>
+              <option value="metallic">Metallic (Brushed Metal)</option>
+            </select>
+          </div>
+
+          <!-- Roughness & Metalness -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-[#64748B]">Roughness</span>
+              <span id="prop-roughness-val" class="font-mono text-[#334155]">0.40</span>
+            </div>
+            <input id="prop-roughness" type="range" min="0" max="1" step="0.05" value="0.4" class="w-full" />
+          </div>
+
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-[#64748B]">Metalness</span>
+              <span id="prop-metalness-val" class="font-mono text-[#334155]">0.15</span>
+            </div>
+            <input id="prop-metalness" type="range" min="0" max="1" step="0.05" value="0.15" class="w-full" />
+          </div>
+
+          <!-- Opacity -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="text-[#64748B]">Opacity</span>
+              <span id="prop-opacity-val" class="font-mono text-[#334155]">100%</span>
+            </div>
+            <input id="prop-opacity" type="range" min="0.1" max="1" step="0.05" value="1" class="w-full" />
+          </div>
+
+          <!-- Wireframe Toggle -->
+          <label class="flex items-center justify-between pt-1 cursor-pointer">
+            <span class="text-xs text-[#334155]">Wireframe Mode</span>
+            <input id="prop-wireframe" type="checkbox" class="rounded border-[#E2E8F0] bg-[#FFFFFF] text-[#3B82F6] focus:ring-0" />
+          </label>
+        </div>
+
+        <!-- 8. Advanced Settings -->
+        <div class="bg-[#F1F5F9] rounded-xl p-3 border border-[#E2E8F0] space-y-2">
+          <label class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] block">Advanced Settings</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-reset-transform" class="px-3 py-2 rounded-lg text-xs font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5 text-[#64748B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+              Reset Transform
+            </button>
+            <button id="btn-prop-delete" class="px-3 py-2 rounded-lg text-xs font-medium bg-[#EF4444]/10 hover:bg-[#EF4444]/20 border border-[#EF4444]/30 text-[#EF4444] transition flex items-center justify-center gap-1.5">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              Delete Object
+            </button>
+          </div>
+        </div>
+      </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ==================== LOAD / MANAGE MODELS MODAL ==================== -->
+  <div id="load-modal" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[82vh]">
+      <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-semibold text-[#334155]">Saved 3D Models</h3>
+          <p class="text-xs text-[#64748B] mt-0.5">Load, rename, duplicate, or manage your LocalStorage projects</p>
+        </div>
+        <button id="close-load-modal" class="p-1.5 rounded-lg text-[#64748B] hover:text-[#334155] hover:bg-[#EFF6FF] transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div id="saved-projects-list" class="flex-1 overflow-y-auto p-4 space-y-2.5">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between">
+        <button id="modal-import-json" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-[#64748B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Import JSON File
+        </button>
+        <button id="modal-new-project" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#3B82F6] hover:bg-[#2563EB] text-white transition">
+          + New Model
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== LIBRARY HOVER DETAILS POPOVER ==================== -->
+  <div id="library-hover-popover" class="fixed z-50 w-72 bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl shadow-xl p-3.5 pointer-events-none opacity-0 -translate-x-1 transition-all duration-150 ease-out hidden"></div>
+
+  <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION LOGIC ==================== -->
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { TransformControls } from 'three/addons/controls/TransformControls.js';
+
+    // =========================================================================
+    // 1. EXTENSIBLE 3D COMPONENT REGISTRY & CATALOG (28 CATEGORIES, 90+ PARTS)
+    // =========================================================================
+    const STORAGE_KEY = '3d_builder_projects_v1';
+    const ACTIVE_PROJECT_KEY = '3d_builder_active_id_v1';
+    const FAVORITES_KEY = '3d_builder_favorites_v1';
+    const RECENT_KEY = '3d_builder_recent_v1';
+    const MAX_HISTORY = 50;
+
+    // Reusable crisp SVG preview icons
+    const ICONS = {
+      cube: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>`,
+      sphere: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="9" ry="3.5"/></svg>`,
+      cylinder: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><ellipse cx="12" cy="6" rx="7" ry="2.5"/><path d="M5 6v12c0 1.38 3.13 2.5 7 2.5s7-1.12 7-2.5V6"/></svg>`,
+      cone: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M12 3L4 18c0 1.66 3.58 3 8 3s8-1.34 8-3L12 3z"/></svg>`,
+      torus: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><ellipse cx="12" cy="12" rx="9" ry="6"/><ellipse cx="12" cy="12" rx="3.5" ry="2"/></svg>`,
+      gear: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
+      car: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/><path d="M9 17h6"/></svg>`,
+      chip: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 1v5M15 1v5M9 18v5M15 18v5M1 9h5M1 15h5M18 9h5M18 15h5"/></svg>`,
+      home: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M3 10l9-7 9 7v11a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>`,
+      tree: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polygon points="12 2 5 11 9 11 4 17 20 17 15 11 19 11 12 2"/><line x1="12" y1="17" x2="12" y2="22"/></svg>`,
+      trophy: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg>`,
+      lamp: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2z"/></svg>`,
+      wrench: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>`,
+      plane: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M17.8 19.2L16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>`,
+      anchor: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="5" r="3"/><line x1="12" y1="22" x2="12" y2="8"/><path d="M5 12H2a10 10 0 0 0 20 0h-3"/></svg>`,
+      music: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+      med: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="6" width="18" height="14" rx="2"/><path d="M8 6V4h8v2M12 10v6M9 13h6"/></svg>`,
+      flask: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>`,
+      gem: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><polygon points="6 3 18 3 22 9 12 21 2 9 6 3"/><line x1="2" y1="9" x2="22" y2="9"/></svg>`,
+      box: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+      user: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><circle cx="12" cy="7" r="4"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>`,
+      cup: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/></svg>`,
+      door: `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><rect x="5" y="2" width="14" height="20" rx="1"/><circle cx="15" cy="12" r="1"/></svg>`
+    };
+
+    const COMPONENT_CATALOG = [];
+
+    const CATEGORY_DESCRIPTIONS = {
+      'Basic Solids': 'Fundamental geometric primitives for blockouts, bases, and structural massing.',
+      'Curved & Organic': 'Smooth radial and rounded primitives for organic forms, pillars, and rings.',
+      'Surfaces & Architectural': 'Flat surface planes for floors, platforms, walls, and ground layouts.',
+      'Mechanical Parts': 'Precision hardware including gears, fasteners, bearings, and hydraulic actuators.',
+      'Vehicles & Transportation': 'Passenger cars, cargo trucks, wheels, and traffic safety equipment.',
+      'Electronics & Electrical Components': 'Circuit board components including ICs, capacitors, resistors, and LEDs.',
+      'Kitchen Equipment': 'Essential kitchen appliances, cooking ranges, microwaves, and sink fixtures.',
+      'Bathroom Fixtures': 'Sanitary and bathing fixtures including tubs, toilets, vanities, and showers.',
+      'Nature & Landscaping': 'Trees, boulders, and garden shrubs for outdoor environments and scenes.',
+      'Sports Equipment': 'Athletic gear and court equipment for fitness and recreational scenes.',
+      'Office Equipment': 'Workspace desks, ergonomic chairs, displays, and shelving units.',
+      'Lighting & Fixtures': 'Indoor and outdoor luminaires from desk lamps to street lamps and chandeliers.',
+      'Industrial Machinery': 'Factory automation equipment including conveyors, robotic arms, presses, and silos.',
+      'Human Body Parts & Mannequins': 'Anatomical references, mannequins, busts, and articulated forms.',
+      'Toys & Creative Objects': 'Playful building blocks, robots, spinning tops, and stacking rings.',
+      'Plumbing Components': 'Modular pipes, elbow fittings, T-junctions, valves, and flanges.',
+      'Construction Tools': 'Workshop hand tools and power tools for building and maintenance scenes.',
+      'Roads & Infrastructure': 'Pavement segments, street barriers, traffic signals, and arch bridges.',
+      'Aircraft & Aviation': 'Commercial jets, helicopters, propellers, and radar dishes.',
+      'Marine & Ships': 'Maritime vessels, sailboats, anchors, and navigation buoys.',
+      'Musical Instruments': 'Acoustic guitars, grand pianos, drum kits, and microphone stands.',
+      'Medical Equipment': 'Clinical care assets including hospital beds, IV stands, and diagnostic tools.',
+      'Architecture Decorations': 'Classical columns, stone archways, balustrades, and tiered fountains.',
+      'Doors, Windows & Frames': 'Modular entryways, sliding doors, double windows, and frames.',
+      'Storage & Containers': 'Logistics crates, steel barrels, storage bins, and cargo pallets.',
+      'Food & Kitchen Objects': 'Tableware, coffee mugs, bottles, plates, and layered cakes.',
+      'Jewelry & Accessories': 'Rings, wristwatches, pendant necklaces, and royal crowns.',
+      'Science & Laboratory Equipment': 'Laboratory glassware, microscopes, test tube racks, and beakers.'
+    };
+
+    /** Register a single component (or extend the catalog dynamically). */
+    function registerComponent(def) {
+      COMPONENT_CATALOG.push(def);
+    }
+
+    /** Register multiple components under a shared category. */
+    function registerCategory(category, items) {
+      items.forEach(item => registerComponent({ ...item, category }));
+    }
+
+    // --- Existing Basic Categories ---
+    registerCategory('Basic Solids', [
+      { type: 'cube', name: 'Cube', subcategory: 'Primitives', defaultColor: '#3b82f6', icon: ICONS.cube, parts: [{ geo: 'box', args: [1, 1, 1], pos: [0, 0.5, 0] }] },
+      { type: 'pyramid', name: 'Pyramid', subcategory: 'Primitives', defaultColor: '#f59e0b', icon: ICONS.cone, parts: [{ geo: 'cone', args: [0.65, 1.2, 4], pos: [0, 0.6, 0] }] },
+      { type: 'cone', name: 'Cone', subcategory: 'Primitives', defaultColor: '#ef4444', icon: ICONS.cone, parts: [{ geo: 'cone', args: [0.5, 1.4, 32], pos: [0, 0.7, 0] }] }
+    ]);
+
+    registerCategory('Curved & Organic', [
+      { type: 'sphere', name: 'Sphere', subcategory: 'Primitives', defaultColor: '#10b981', icon: ICONS.sphere, parts: [{ geo: 'sphere', args: [0.5, 32, 24], pos: [0, 0.5, 0] }] },
+      { type: 'cylinder', name: 'Cylinder', subcategory: 'Primitives', defaultColor: '#8b5cf6', icon: ICONS.cylinder, parts: [{ geo: 'cylinder', args: [0.5, 0.5, 1.4, 32], pos: [0, 0.7, 0] }] },
+      { type: 'torus', name: 'Torus', subcategory: 'Primitives', defaultColor: '#ec4899', icon: ICONS.torus, parts: [{ geo: 'torus', args: [0.5, 0.2, 20, 48], pos: [0, 0.7, 0] }] },
+      { type: 'capsule', name: 'Capsule', subcategory: 'Primitives', defaultColor: '#06b6d4', icon: ICONS.cylinder, parts: [{ geo: 'capsule', args: [0.4, 0.8, 12, 24], pos: [0, 0.8, 0] }] }
+    ]);
+
+    registerCategory('Surfaces & Architectural', [
+      { type: 'plane', name: 'Plane', subcategory: 'Surfaces', defaultColor: '#64748b', icon: ICONS.cube, parts: [{ geo: 'box', args: [2, 0.05, 2], pos: [0, 0.025, 0] }] }
+    ]);
+
+    // --- 1. Mechanical Parts ---
+    registerCategory('Mechanical Parts', [
+      {
+        type: 'spur_gear', name: 'Spur Gear', subcategory: 'Gears & Drives', defaultColor: '#64748b', icon: ICONS.gear,
+        parts: [
+          { geo: 'cylinder', args: [0.55, 0.55, 0.22, 24], pos: [0, 0.11, 0] },
+          { geo: 'cylinder', args: [0.18, 0.18, 0.28, 16], pos: [0, 0.14, 0], accent: true, color: '#334155' },
+          ...Array.from({ length: 8 }, (_, i) => {
+            const a = (i * Math.PI) / 4;
+            return { geo: 'box', args: [0.16, 0.2, 0.22], pos: [Math.cos(a) * 0.58, 0.11, Math.sin(a) * 0.58], rot: [0, -a, 0] };
+          })
+        ]
+      },
+      {
+        type: 'hex_bolt', name: 'Hex Bolt', subcategory: 'Fasteners', defaultColor: '#94a3b8', icon: ICONS.gear,
+        parts: [
+          { geo: 'cylinder', args: [0.35, 0.35, 0.24, 6], pos: [0, 1.02, 0] },
+          { geo: 'cylinder', args: [0.16, 0.16, 0.9, 18], pos: [0, 0.45, 0] },
+          { geo: 'torus', args: [0.17, 0.03, 10, 24], pos: [0, 0.22, 0], rot: [Math.PI / 2, 0, 0], accent: true, color: '#64748b' }
+        ]
+      },
+      {
+        type: 'ball_bearing', name: 'Ball Bearing', subcategory: 'Rotational', defaultColor: '#94a3b8', icon: ICONS.torus,
+        parts: [
+          { geo: 'torus', args: [0.55, 0.1, 16, 36], pos: [0, 0.12, 0], rot: [Math.PI / 2, 0, 0] },
+          { geo: 'torus', args: [0.28, 0.09, 16, 32], pos: [0, 0.12, 0], rot: [Math.PI / 2, 0, 0] },
+          ...Array.from({ length: 8 }, (_, i) => {
+            const a = (i * Math.PI) / 4;
+            return { geo: 'sphere', args: [0.09, 14, 14], pos: [Math.cos(a) * 0.42, 0.12, Math.sin(a) * 0.42], accent: true, color: '#cbd5e1' };
+          })
+        ]
+      },
+      {
+        type: 'piston', name: 'Hydraulic Piston', subcategory: 'Actuators', defaultColor: '#475569', icon: ICONS.cylinder,
+        parts: [
+          { geo: 'cylinder', args: [0.42, 0.42, 0.55, 24], pos: [0, 0.275, 0] },
+          { geo: 'cylinder', args: [0.12, 0.12, 0.9, 18], pos: [0, 0.95, 0], accent: true, color: '#cbd5e1' },
+          { geo: 'torus', args: [0.18, 0.05, 12, 24], pos: [0, 1.48, 0] }
+        ]
+      }
+    ]);
+
+    // --- 2. Vehicles & Transportation ---
+    registerCategory('Vehicles & Transportation', [
+      {
+        type: 'sedan_car', name: 'Sedan Car', subcategory: 'Passenger', defaultColor: '#3b82f6', icon: ICONS.car,
+        parts: [
+          { geo: 'box', args: [2.2, 0.5, 1.1], pos: [0, 0.42, 0] },
+          { geo: 'box', args: [1.15, 0.42, 0.96], pos: [-0.1, 0.85, 0] },
+          { geo: 'box', args: [1.05, 0.3, 0.98], pos: [-0.1, 0.85, 0], accent: true, color: '#93c5fd' },
+          { geo: 'cylinder', args: [0.24, 0.24, 0.16, 20], pos: [-0.68, 0.24, 0.56], rot: [Math.PI / 2, 0, 0], accent: true, color: '#1e293b' },
+          { geo: 'cylinder', args: [0.24, 0.24, 0.16, 20], pos: [0.68, 0.24, 0.56], rot: [Math.PI / 2, 0, 0], accent: true, color: '#1e293b' },
+          { geo: 'cylinder', args: [0.24, 0.24, 0.16, 20], pos: [-0.68, 0.24, -0.56], rot: [Math.PI / 2, 0, 0], accent: true, color: '#1e293b' },
+          { geo: 'cylinder', args: [0.24, 0.24, 0.16, 20], pos: [0.68, 0.24, -0.56], rot: [Math.PI / 2, 0, 0], accent: true, color: '#1e293b' }
+        ]
+      },
+      {
+        type: 'cargo_truck', name: 'Cargo Truck', subcategory: 'Commercial', defaultColor: '#f59e0b', icon: ICONS.car,
+        parts: [
+          { geo: 'box', args: [1.7, 1.05, 1.15], pos: [-0.45, 0.82, 0] },
+          { geo: 'box', args: [0.75, 0.85, 1.08], pos: [0.85, 0.72, 0], accent: true, color: '#3b82f6' },
+          { geo: 'box', args: [2.5, 0.18, 1.1], pos: [0, 0.28, 0], accent: true, color: '#334155' },
+          { geo: 'cylinder', args: [0.24, 0.24, 0.18, 18], pos: [-0.85, 0.24, 0.58], rot: [Math.PI / 2, 0, 0], accent: true, color: '#0f172a' },
+          { geo: 'cylinder', args: [0.24, 0.24, 0.18, 18], pos: [0.85, 0.24, 0.58], rot: [Math.PI / 2, 0, 0], accent: true, color: '#0f172a' },
+          { geo: 'cylinder', args: [0.24, 0.24, 0.18, 18], pos: [-0.85, 0.24, -0.58], rot: [Math.PI / 2, 0, 0], accent: true, color: '#0f172a' },
+          { geo: 'cylinder', args: [0.24, 0.24, 0.18, 18], pos: [0.85, 0.24, -0.58], rot: [Math.PI / 2, 0, 0], accent: true, color: '#0f172a' }
+        ]
+      },
+      {
+        type: 'wheel_tire', name: 'Wheel & Tire', subcategory: 'Parts', defaultColor: '#1e293b', icon: ICONS.torus,
+        parts: [
+          { geo: 'torus', args: [0.42, 0.18, 18, 36], pos: [0, 0.6, 0] },
+          { geo: 'cylinder', args: [0.3, 0.3, 0.24, 20], pos: [0, 0.6, 0], rot: [Math.PI / 2, 0, 0], accent: true, color: '#cbd5e1' }
+        ]
+      },
+      {
+        type: 'traffic_cone', name: 'Traffic Cone', subcategory: 'Safety', defaultColor: '#f97316', icon: ICONS.cone,
+        parts: [
+          { geo: 'box', args: [0.75, 0.08, 0.75], pos: [0, 0.04, 0] },
+          { geo: 'cone', args: [0.28, 0.95, 24], pos: [0, 0.55, 0] },
+          { geo: 'cylinder', args: [0.16, 0.21, 0.18, 24], pos: [0, 0.58, 0], accent: true, color: '#f8fafc' }
+        ]
+      }
+    ]);
+
+    // --- 3. Electronics & Electrical Components ---
+    registerCategory('Electronics & Electrical Components', [
+      {
+        type: 'microchip_ic', name: 'Microchip IC', subcategory: 'Semiconductors', defaultColor: '#1e293b', icon: ICONS.chip,
+        parts: [
+          { geo: 'box', args: [1.1, 0.18, 0.7], pos: [0, 0.16, 0] },
+          ...Array.from({ length: 4 }, (_, i) => ({ geo: 'box', args: [0.08, 0.16, 0.14], pos: [-0.36 + i * 0.24, 0.08, 0.42], accent: true, color: '#cbd5e1' })),
+          ...Array.from({ length: 4 }, (_, i) => ({ geo: 'box', args: [0.08, 0.16, 0.14], pos: [-0.36 + i * 0.24, 0.08, -0.42], accent: true, color: '#cbd5e1' }))
+        ]
+      },
+      {
+        type: 'capacitor', name: 'Capacitor', subcategory: 'Passive', defaultColor: '#2563eb', icon: ICONS.cylinder,
+        parts: [
+          { geo: 'cylinder', args: [0.28, 0.28, 0.75, 24], pos: [0, 0.72, 0] },
+          { geo: 'cylinder', args: [0.26, 0.26, 0.05, 24], pos: [0, 1.11, 0], accent: true, color: '#cbd5e1' },
+          { geo: 'cylinder', args: [0.03, 0.03, 0.36, 10], pos: [-0.1, 0.18, 0], accent: true, color: '#94a3b8' },
+          { geo: 'cylinder', args: [0.03, 0.03, 0.36, 10], pos: [0.1, 0.18, 0], accent: true, color: '#94a3b8' }
+        ]
+      },
+      {
+        type: 'resistor', name: 'Resistor', subcategory: 'Passive', defaultColor: '#d97706', icon: ICONS.chip,
+        parts: [
+          { geo: 'cylinder', args: [0.16, 0.16, 0.7, 20], pos: [0, 0.25, 0], rot: [0, 0, Math.PI / 2] },
+          { geo: 'cylinder', args: [0.165, 0.165, 0.08, 20], pos: [-0.15, 0.25, 0], rot: [0, 0, Math.PI / 2], accent: true, color: '#ef4444' },
+          { geo: 'cylinder', args: [0.165, 0.165, 0.08, 20], pos: [0.05, 0.25, 0], rot: [0, 0, Math.PI / 2], accent: true, color: '#3b82f6' },
+          { geo: 'cylinder', args: [0.03, 0.03, 1.4, 10], pos: [0, 0.25, 0], rot: [0, 0, Math.PI / 2], accent: true, color: '#94a3b8' }
+        ]
+      },
+      {
+        type: 'led_diode', name: 'LED Diode', subcategory: 'Optoelectronics', defaultColor: '#ef4444', icon: ICONS.lamp,
+        parts: [
+          { geo: 'sphere', args: [0.24, 20, 16], pos: [0, 0.9, 0] },
+          { geo: 'cylinder', args: [0.24, 0.24, 0.38, 20], pos: [0, 0.71, 0] },
+          { geo: 'cylinder', args: [0.28, 0.28, 0.08, 20], pos: [0, 0.5, 0] },
+          { geo: 'cylinder', args: [0.025, 0.025, 0.48, 10], pos: [-0.08, 0.24, 0], accent: true, color: '#cbd5e1' },
+          { geo: 'cylinder', args: [0.025, 0.025, 0.48, 10], pos: [0.08, 0.24, 0], accent: true, color: '#cbd5e1' }
+        ]
+      }
+    ]);
+
+    // --- 4. Kitchen Equipment ---
+    registerCategory('Kitchen Equipment', [
+      {
+        type: 'refrigerator', name: 'Refrigerator', subcategory: 'Appliances', defaultColor: '#e2e8f0', icon: ICONS.box,
+        parts: [
+          { geo: 'box', args: [1.0, 2.0, 0.9], pos: [0, 1.0, 0] },
+          { geo: 'box', args: [0.98, 0.03, 0.04], pos: [0, 1.32, 0.45], accent: true, color: '#94a3b8' },
+          { geo: 'box', args: [0.05, 0.45, 0.06], pos: [0.36, 1.65, 0.48], accent: true, color: '#64748b' },
+          { geo: 'box', args: [0.05, 0.65, 0.06], pos: [0.36, 0.75, 0.48], accent: true, color: '#64748b' }
+        ]
+      },
+      {
+        type: 'gas_stove', name: 'Gas Stove', subcategory: 'Cooking', defaultColor: '#cbd5e1', icon: ICONS.box,
+        parts: [
+          { geo: 'box', args: [1.1, 1.0, 0.9], pos: [0, 0.5, 0] },
+          { geo: 'box', args: [0.85, 0.5, 0.05], pos: [0, 0.42, 0.45], accent: true, color: '#1e293b' },
+          { geo: 'torus', args: [0.14, 0.03, 10, 20], pos: [-0.26, 1.02, -0.2], rot: [Math.PI / 2, 0, 0], accent: true, color: '#334155' },
+          { geo: 'torus', args: [0.14, 0.03, 10, 20], pos: [0.26, 1.02, -0.2], rot: [Math.PI / 2, 0, 0], accent: true, color: '#334155' },
+          { geo: 'torus', args: [0.14, 0.03, 10, 20], pos: [-0.26, 1.02, 0.2], rot: [Math.PI / 2, 0, 0], accent: true, color: '#334155' },
+          { geo: 'torus', args: [0.14, 0.03, 10, 20], pos: [0.26, 1.02, 0.2], rot: [Math.PI / 2, 0, 0], accent: true, color: '#334155' }
+        ]
+      },
+      {
+        type: 'microwave', name: 'Microwave Oven', subcategory: 'Countertop', defaultColor: '#94a3b8', icon: ICONS.box,
+        parts: [
+          { geo: 'box', args: [1.0, 0.58, 0.65], pos: [0, 0.29, 0] },
+          { geo: 'box', args: [0.62, 0.42, 0.04], pos: [-0.14, 0.29, 0.32], accent: true, color: '#1e293b' },
+          { geo: 'box', args: [0.2, 0.42, 0.04], pos: [0.34, 0.29, 0.32], accent: true, color: '#334155' }
+        ]
+      },
+      {
+        type: 'kitchen_sink', name: 'Kitchen Sink', subcategory: 'Fixtures', defaultColor: '#cbd5e1', icon: ICONS.home,
+        parts: [
+          { geo: 'box', args: [1.4, 0.9, 0.85], pos: [0, 0.45, 0] },
+          { geo: 'box', args: [1.1, 0.06, 0.6], pos: [0, 0.91, 0.04], accent: true, color: '#64748b' },
+          { geo: 'cylinder', args: [0.035, 0.035, 0.36, 12], pos: [0, 1.08, -0.3], accent: true, color: '#94a3b8' },
+          { geo: 'torus', args: [0.1, 0.025, 10, 16, Math.PI], pos: [0, 1.24, -0.2], rot: [0, Math.PI / 2, 0], accent: true, color: '#94a3b8' }
+        ]
+      }
+    ]);
+
+    // --- 5. Bathroom Fixtures ---
+    registerCategory('Bathroom Fixtures', [
+      {
+        type: 'bathtub', name: 'Bathtub', subcategory: 'Bathing', defaultColor: '#f8fafc', icon: ICONS.box,
+        parts: [
+          { geo: 'box', args: [1.9, 0.62, 0.95], pos: [0, 0.31, 0] },
+          { geo: 'box', args: [1.65, 0.08, 0.72], pos: [0, 0.6, 0], accent: true, color: '#bae6fd' },
+          { geo: 'cylinder', args: [0.04, 0.04, 0.24, 12], pos: [0.8, 0.72, 0], accent: true, color: '#94a3b8' }
+        ]
+      },
+      {
+        type: 'toilet', name: 'Toilet', subcategory: 'Sanitary', defaultColor: '#f8fafc', icon: ICONS.home,
+        parts: [
+          { geo: 'cylinder', args: [0.24, 0.18, 0.46, 20], pos: [0, 0.23, 0.1] },
+          { geo: 'cylinder', args: [0.3, 0.24, 0.14, 20], pos: [0, 0.48, 0.1] },
+          { geo: 'box', args: [0.5, 0.55, 0.24], pos: [0, 0.72, -0.22] }
+        ]
+      },
+      {
+        type: 'vanity_basin', name: 'Vanity Basin', subcategory: 'Sinks', defaultColor: '#e2e8f0', icon: ICONS.home,
+        parts: [
+          { geo: 'box', args: [0.95, 0.82, 0.62], pos: [0, 0.41, 0] },
+          { geo: 'cylinder', args: [0.28, 0.22, 0.18, 24], pos: [0, 0.88, 0.04], accent: true, color: '#ffffff' },
+          { geo: 'cylinder', args: [0.03, 0.03, 0.24, 12], pos: [0, 0.94, -0.22], accent: true, color: '#94a3b8' }
+        ]
+      },
+      {
+        type: 'shower_head', name: 'Shower Head', subcategory: 'Showers', defaultColor: '#cbd5e1', icon: ICONS.lamp,
+        parts: [
+          { geo: 'cylinder', args: [0.04, 0.04, 1.8, 12], pos: [0, 0.9, -0.25] },
+          { geo: 'cylinder', args: [0.035, 0.035, 0.45, 12], pos: [0, 1.8, -0.05], rot: [Math.PI / 2, 0, 0] },
+          { geo: 'cylinder', args: [0.2, 0.06, 0.12, 20], pos: [0, 1.72, 0.15] }
+        ]
+      }
+    ]);
+
+    // --- 6. Nature & Landscaping ---
+    registerCategory('Nature & Landscaping', [
+      {
+        type: 'pine_tree', name: 'Pine Tree', subcategory: 'Trees', defaultColor: '#16a34a', icon: ICONS.tree,
+        parts: [
+          { geo: 'cylinder', args: [0.16, 0.22, 0.8, 12], pos: [0, 0.4, 0], accent: true, color: '#78350f' },
+          { geo: 'cone', args: [0.8, 1.1, 12], pos: [0, 1.2, 0] },
+          { geo: 'cone', args: [0.62, 0.95, 12], pos: [0, 1.75, 0] },
+          { geo: 'cone', args: [0.42, 0.75, 12], pos: [0, 2.25, 0] }
+        ]
+      },
+      {
+        type: 'oak_tree', name: 'Oak Tree', subcategory: 'Trees', defaultColor: '#22c55e', icon: ICONS.tree,
+        parts: [
+          { geo: 'cylinder', args: [0.18, 0.26, 1.1, 12], pos: [0, 0.55, 0], accent: true, color: '#78350f' },
+          { geo: 'sphere', args: [0.75, 16, 14], pos: [0, 1.55, 0] },
+          { geo: 'sphere', args: [0.55, 14, 12], pos: [-0.4, 1.35, 0.25] },
+          { geo: 'sphere', args: [0.5, 14, 12], pos: [0.42, 1.4, -0.2] }
+        ]
+      },
+      {
+        type: 'boulder_rock', name: 'Boulder Rock', subcategory: 'Rocks', defaultColor: '#64748b', icon: ICONS.sphere,
+        parts: [
+          { geo: 'dodecahedron', args: [0.65, 1], pos: [0, 0.45, 0] },
+          { geo: 'dodecahedron', args: [0.42, 0], pos: [0.42, 0.28, 0.22] }
+        ]
+      },
+      {
+        type: 'garden_bush', name: 'Garden Bush', subcategory: 'Shrubs', defaultColor: '#15803d', icon: ICONS.tree,
+        parts: [
+          { geo: 'sphere', args: [0.48, 16, 14], pos: [0, 0.4, 0] },
+          { geo: 'sphere', args: [0.36, 14, 12], pos: [-0.32, 0.3, 0.15] },
+          { geo: 'sphere', args: [0.34, 14, 12], pos: [0.3, 0.28, -0.15] }
+        ]
+      }
+    ]);
+
+    // --- 7. Sports Equipment ---
+    registerCategory('Sports Equipment', [
+      {
+        type: 'soccer_ball', name: 'Soccer Ball', subcategory: 'Balls', defaultColor: '#f8fafc', icon: ICONS.sphere,
+        parts: [
+          { geo: 'sphere', args: [0.45, 24, 20], pos: [0, 0.45, 0] },
+          { geo: 'icosahedron', args: [0.455, 0], pos: [0, 0.45, 0], accent: true, color: '#1e293b', wireframe: true }
+        ]
+      },
+      {
+        type: 'basketball_hoop', name: 'Basketball Hoop', subcategory: 'Court', defaultColor: '#ef4444', icon: ICONS.trophy,
+        parts: [
+          { geo: 'box', args: [0.8, 0.14, 0.9], pos: [0, 0.07, -0.3], accent: true, color: '#334155' },
+          { geo: 'cylinder', args: [0.07, 0.08, 2.4, 14], pos: [0, 1.25, -0.3], accent: true, color: '#475569' },
+          { geo: 'box', args: [1.1, 0.72, 0.06], pos: [0, 2.35, -0.05], accent: true, color: '#f8fafc' },
+          { geo: 'torus', args: [0.24, 0.03, 10, 24], pos: [0, 2.15, 0.24], rot: [Math.PI / 2, 0, 0] }
+        ]
+      },
+      {
+        type: 'dumbbell', name: 'Dumbbell', subcategory: 'Fitness', defaultColor: '#334155', icon: ICONS.trophy,
+        parts: [
+          { geo: 'cylinder', args: [0.06, 0.06, 1.1, 14], pos: [0, 0.26, 0], rot: [0, 0, Math.PI / 2], accent: true, color: '#94a3b8' },
+          { geo: 'cylinder', args: [0.26, 0.26, 0.16, 20], pos: [-0.45, 0.26, 0], rot: [0, 0, Math.PI / 2] },
+          { geo: 'cylinder', args: [0.26, 0.26, 0.16, 20], pos: [0.45, 0.26, 0], rot: [0, 0, Math.PI / 2] }
+        ]
+      },
+      {
+        type: 'tennis_racket', name: 'Tennis Racket', subcategory: 'Rackets', defaultColor: '#3b82f6', icon: ICONS.trophy,
+        parts: [
+          { geo: 'cylinder', args: [0.045, 0.05, 0.55, 12], pos: [0, 0.275, 0], accent: true, color: '#1e293b' },
+          { geo: 'torus', args: [0.34, 0.035, 12, 28], pos: [0, 0.9, 0] },
+          { geo: 'cylinder', args: [0.32, 0.32, 0.01, 24], pos: [0, 0.9, 0], rot: [Math.PI / 2, 0, 0], accent: true, color: '#cbd5e1', wireframe: true }
+        ]
+      }
+    ]);
+
+    // --- 8. Office Equipment ---
+    registerCategory('Office Equipment', [
+      {
+        type: 'office_desk', name: 'Office Desk', subcategory: 'Furniture', defaultColor: '#d97706', icon: ICONS.box,
+        parts: [
+          { geo: 'box', args: [2.0, 0.08, 1.0], pos: [0, 0.9, 0] },
+          { geo: 'box', args: [0.08, 0.88, 0.9], pos: [-0.9, 0.44, 0], accent: true, color: '#334155' },
+          { geo: 'box', args: [0.08, 0.88, 0.9], pos: [0.9, 0.44, 0], accent: true, color: '#334155' }
+        ]
+      },
+      {
+        type: 'swivel_chair', name: 'Office Chair', subcategory: 'Seating', defaultColor: '#334155', icon: ICONS.user,
+        parts: [
+          { geo: 'cylinder', args: [0.35, 0.35, 0.06, 5], pos: [0, 0.06, 0], accent: true, color: '#64748b' },
+          { geo: 'cylinder', args: [0.06, 0.06, 0.45, 12], pos: [0, 0.28, 0], accent: true, color: '#94a3b8' },
+          { geo: 'box', args: [0.65, 0.1, 0.6], pos: [0, 0.54, 0] },
+          { geo: 'box', args: [0.62, 0.72, 0.1], pos: [0, 0.94, -0.26] }
+        ]
+      },
+      {
+        type: 'monitor_display', name: 'Monitor Display', subcategory: 'Tech', defaultColor: '#1e293b', icon: ICONS.chip,
+        parts: [
+          { geo: 'box', args: [0.55, 0.04, 0.35], pos: [0, 0.02, 0], accent: true, color: '#475569' },
+          { geo: 'box', args: [0.1, 0.35, 0.08], pos: [0, 0.2, -0.05], accent: true, color: '#475569' },
+          { geo: 'box', args: [1.35, 0.8, 0.06], pos: [0, 0.65, 0] },
+          { geo: 'box', args: [1.26, 0.72, 0.02], pos: [0, 0.65, 0.03], accent: true, color: '#38bdf8' }
+        ]
+      },
+      {
+        type: 'bookshelf', name: 'Bookshelf', subcategory: 'Storage', defaultColor: '#92400e', icon: ICONS.box,
+        parts: [
+          { geo: 'box', args: [0.08, 1.9, 0.5], pos: [-0.66, 0.95, 0] },
+          { geo: 'box', args: [0.08, 1.9, 0.5], pos: [0.66, 0.95, 0] },
+          { geo: 'box', args: [1.4, 1.9, 0.04], pos: [0, 0.95, -0.23] },
+          ...[0.06, 0.65, 1.25, 1.86].map(y => ({ geo: 'box', args: [1.36, 0.06, 0.48], pos: [0, y, 0] }))
+        ]
+      }
+    ]);
+
+    // --- 9. Lighting & Fixtures ---
+    registerCategory('Lighting & Fixtures', [
+      {
+        type: 'desk_lamp', name: 'Desk Lamp', subcategory: 'Indoor', defaultColor: '#3b82f6', icon: ICONS.lamp,
+        parts: [
+          { geo: 'cylinder', args: [0.28, 0.32, 0.08, 20], pos: [0, 0.04, 0] },
+          { geo: 'cylinder', args: [0.03, 0.03, 0.85, 12], pos: [0, 0.46, -0.1], rot: [0.2, 0, 0], accent: true, color: '#94a3b8' },
+          { geo: 'cone', args: [0.24, 0.32, 20], pos: [0, 0.88, 0.1], rot: [0.5, 0, 0] }
+        ]
+      },
+      {
+        type: 'street_lamp', name: 'Street Lamp', subcategory: 'Outdoor', defaultColor: '#334155', icon: ICONS.lamp,
+        parts: [
+          { geo: 'cylinder', args: [0.16, 0.22, 0.4, 14], pos: [0, 0.2, 0] },
+          { geo: 'cylinder', args: [0.07, 0.1, 2.4, 14], pos: [0, 1.4, 0] },
+          { geo: 'box', args: [0.6, 0.08, 0.16], pos: [0.22, 2.58, 0] },
+          { geo: 'sphere', args: [0.14, 14, 12], pos: [0.44, 2.48, 0], accent: true, color: '#fef08a' }
+        ]
+      },
+      {
+        type: 'chandelier', name: 'Chandelier', subcategory: 'Ceiling', defaultColor: '#f59e0b', icon: ICONS.lamp,
+        parts: [
+          { geo: 'cylinder', args: [0.05, 0.05, 0.8, 12], pos: [0, 1.2, 0] },
+          { geo: 'torus', args: [0.6, 0.04, 12, 32], pos: [0, 0.7, 0], rot: [Math.PI / 2, 0, 0] },
+          ...Array.from({ length: 6 }, (_, i) => {
+            const a = (i * Math.PI) / 3;
+            return { geo: 'sphere', args: [0.09, 12, 12], pos: [Math.cos(a) * 0.6, 0.82, Math.sin(a) * 0.6], accent: true, color: '#fef08a' };
+          })
+        ]
+      },
+      {
+        type: 'wall_sconce', name: 'Wall Sconce', subcategory: 'Wall', defaultColor: '#cbd5e1', icon: ICONS.lamp,
+        parts: [
+          { geo: 'box', args: [0.26, 0.4, 0.06], pos: [0, 0.5, -0.18] },
+          { geo: 'cylinder', args: [0.18, 0.12, 0.35, 18], pos: [0, 0.6, 0.05], accent: true, color: '#fef9c3' }
+        ]
+      }
+    ]);
+
+    // --- 10. Industrial Machinery ---
+    registerCategory('Industrial Machinery', [
+      {
+        type: 'conveyor_belt', name: 'Conveyor Belt', subcategory: 'Material Handling', defaultColor: '#475569', icon: ICONS.gear,
+        parts: [
+          { geo: 'box', args: [2.4, 0.16, 0.8], pos: [0, 0.7, 0], accent: true, color: '#1e293b' },
+          { geo: 'box', args: [2.5, 0.1, 0.86], pos: [0, 0.6, 0] },
+          { geo: 'cylinder', args: [0.05, 0.05, 0.58, 10], pos: [-1.0, 0.29, 0.35] },
+          { geo: 'cylinder', args: [0.05, 0.05, 0.58, 10], pos: [1.0, 0.29, 0.35] },
+          { geo: 'cylinder', args: [0.05, 0.05, 0.58, 10], pos: [-1.0, 0.29, -0.35] },
+          { geo: 'cylinder', args: [0.05, 0.05, 0.58, 10], pos: [1.0, 0.29, -0.35] }
+        ]
+      },
+      {
+        type: 'robotic_arm', name: 'Robotic Arm', subcategory: 'Automation', defaultColor: '#f59e0b', icon: ICONS.gear,
+        parts: [
+          { geo: 'cylinder', args: [0.42, 0.48, 0.3, 20], pos: [0, 0.15, 0], accent: true, color: '#334155' },
+          { geo: 'box', args: [0.24, 0.9, 0.24], pos: [0, 0.72, 0] },
+          { geo: 'sphere', args: [0.18, 16, 14], pos: [0, 1.2, 0], accent: true, color: '#475569' },
+          { geo: 'box', args: [0.18, 0.8, 0.18], pos: [0.28, 1.48, 0], rot: [0, 0, -0.7] }
+        ]
+      },
+      {
+        type: 'hydraulic_press', name: 'Hydraulic Press', subcategory: 'Forming', defaultColor: '#2563eb', icon: ICONS.gear,
+        parts: [
+          { geo: 'box', args: [1.4, 0.25, 1.0], pos: [0, 0.125, 0] },
+          { geo: 'box', args: [0.2, 1.8, 0.2], pos: [-0.55, 1.05, 0] },
+          { geo: 'box', args: [0.2, 1.8, 0.2], pos: [0.55, 1.05, 0] },
+          { geo: 'box', args: [1.4, 0.28, 1.0], pos: [0, 1.9, 0] },
+          { geo: 'cylinder', args: [0.18, 0.18, 0.7, 18], pos: [0, 1.4, 0], accent: true, color: '#cbd5e1' }
+        ]
+      },
+      {
+        type: 'storage_silo', name: 'Storage Silo', subcategory: 'Bulk Storage', defaultColor: '#94a3b8', icon: ICONS.cylinder,
+        parts: [
+          { geo: 'cylinder', args: [0.65, 0.65, 1.6, 24], pos: [0, 1.2, 0] },
+          { geo: 'cone', args: [0.68, 0.55, 24], pos: [0, 2.27, 0] },
+          { geo: 'cone', args: [0.65, 0.45, 24], pos: [0, 0.25, 0], rot: [Math.PI, 0, 0] }
+        ]
+      }
+    ]);
+
+    // --- 11. Human Body Parts & Mannequins ---
+    registerCategory('Human Body Parts & Mannequins', [
+      {
+        type: 'mannequin_figure', name: 'Mannequin Figure', subcategory: 'Full Body', defaultColor: '#e2e8f0', icon: ICONS.user,
+        parts: [
+          { geo: 'sphere', args: [0.2, 18, 16], pos: [0, 1.85, 0] },
+          { geo: 'capsule', args: [0.22, 0.5, 10, 16], pos: [0, 1.25, 0] },
+          { geo: 'capsule', args: [0.08, 0.55, 8, 12], pos: [-0.36, 1.22, 0] },
+          { geo: 'capsule', args: [0.08, 0.55, 8, 12], pos: [0.36, 1.22, 0] },
+          { geo: 'capsule', args: [0.1, 0.7, 8, 12], pos: [-0.14, 0.45, 0] },
+          { geo: 'capsule', args: [0.1, 0.7, 8, 12], pos: [0.14, 0.45, 0] }
+        ]
+      },
+      {
+        type: 'sculpted_bust', name: 'Bust / Head', subcategory: 'Anatomy', defaultColor: '#cbd5e1', icon: ICONS.user,
+        parts: [
+          { geo: 'cylinder', args: [0.34, 0.4, 0.16, 20], pos: [0, 0.08, 0], accent: true, color: '#64748b' },
+          { geo: 'box', args: [0.7, 0.42, 0.36], pos: [0, 0.37, 0] },
+          { geo: 'cylinder', args: [0.12, 0.14, 0.25, 16], pos: [0, 0.68, 0] },
+          { geo: 'sphere', args: [0.24, 20, 18], pos: [0, 0.98, 0] }
+        ]
+      },
+      {
+        type: 'articulated_hand', name: 'Articulated Hand', subcategory: 'Extremities', defaultColor: '#e2e8f0', icon: ICONS.user,
+        parts: [
+          { geo: 'box', args: [0.44, 0.46, 0.14], pos: [0, 0.23, 0] },
+          ...[-0.16, -0.05, 0.06, 0.17].map((x, i) => ({ geo: 'capsule', args: [0.04, 0.26 - Math.abs(i - 1.5) * 0.03, 6, 10], pos: [x, 0.62, 0] })),
+          { geo: 'capsule', args: [0.045, 0.2, 6, 10], pos: [-0.3, 0.32, 0], rot: [0, 0, 0.65] }
+        ]
+      },
+      {
+        type: 'torso_form', name: 'Torso Form', subcategory: 'Tailoring', defaultColor: '#f1f5f9', icon: ICONS.user,
+        parts: [
+          { geo: 'cylinder', args: [0.28, 0.32, 0.12, 20], pos: [0, 0.06, 0], accent: true, color: '#334155' },
+          { geo: 'cylinder', args: [0.05, 0.05, 0.65, 12], pos: [0, 0.42, 0], accent: true, color: '#64748b' },
+          { geo: 'cylinder', args: [0.34, 0.26, 0.85, 20], pos: [0, 1.15, 0] }
+        ]
+      }
+    ]);
+
+    // --- 12. Toys & Creative Objects ---
+    registerCategory('Toys & Creative Objects', [
+      {
+        type: 'building_block', name: 'Building Block', subcategory: 'Blocks', defaultColor: '#ef4444', icon: ICONS.cube,
+        parts: [
+          { geo: 'box', args: [1.2, 0.48, 0.6], pos: [0, 0.24, 0] },
+          ...[[-0.36, -0.14], [0, -0.14], [0.36, -0.14], [-0.36, 0.14], [0, 0.14], [0.36, 0.14]].map(([x, z]) => ({
+            geo: 'cylinder', args: [0.1, 0.1, 0.1, 16], pos: [x, 0.53, z]
+          }))
+        ]
+      },
+      {
+        type: 'toy_robot', name: 'Toy Robot', subcategory: 'Figures', defaultColor: '#3b82f6', icon: ICONS.user,
+        parts: [
+          { geo: 'box', args: [0.7, 0.75, 0.45], pos: [0, 0.85, 0] },
+          { geo: 'box', args: [0.48, 0.42, 0.42], pos: [0, 1.5, 0] },
+          { geo: 'sphere', args: [0.06, 10, 10], pos: [-0.12, 1.54, 0.22], accent: true, color: '#facc15' },
+          { geo: 'sphere', args: [0.06, 10, 10], pos: [0.12, 1.54, 0.22], accent: true, color: '#facc15' },
+          { geo: 'box', args: [0.2, 0.45, 0.24], pos: [-0.2, 0.225, 0], accent: true, color: '#64748b' },
+          { geo: 'box', args: [0.2, 0.45, 0.24], pos: [0.2, 0.225, 0], accent: true, color: '#64748b' }
+        ]
+      },
+      {
+        type: 'spinning_top', name: 'Spinning Top', subcategory: 'Classic', defaultColor: '#ec4899', icon: ICONS.cone,
+        parts: [
+          { geo: 'cone', args: [0.48, 0.55, 24], pos: [0, 0.275, 0], rot: [Math.PI, 0, 0] },
+          { geo: 'cylinder', args: [0.48, 0.48, 0.14, 24], pos: [0, 0.62, 0], accent: true, color: '#f59e0b' },
+          { geo: 'cylinder', args: [0.07, 0.07, 0.38, 14], pos: [0, 0.88, 0] }
+        ]
+      },
+      {
+        type: 'stacking_rings', name: 'Stacking Rings', subcategory: 'Educational', defaultColor: '#10b981', icon: ICONS.torus,
+        parts: [
+          { geo: 'cylinder', args: [0.08, 0.08, 1.1, 14], pos: [0, 0.55, 0], accent: true, color: '#cbd5e1' },
+          { geo: 'torus', args: [0.42, 0.11, 14, 28], pos: [0, 0.15, 0], rot: [Math.PI / 2, 0, 0] },
+          { geo: 'torus', args: [0.33, 0.1, 14, 28], pos: [0, 0.38, 0], rot: [Math.PI / 2, 0, 0], accent: true, color: '#3b82f6' },
+          { geo: 'torus', args: [0.24, 0.09, 14, 28], pos: [0, 0.6, 0], rot: [Math.PI / 2, 0, 0], accent: true, color: '#f59e0b' }
+        ]
+      }
+    ]);
+
+    // --- 13. Plumbing Components ---
+    registerCategory('Plumbing Components', [
+      {
+        type: 'elbow_pipe', name: 'Elbow Pipe', subcategory: 'Fittings', defaultColor: '#64748b', icon: ICONS.torus,
+        parts: [
+          { geo: 'torus', args: [0.45, 0.18, 16, 28, Math.PI / 2], pos: [0, 0.18, 0] },
+          { geo: 'cylinder', args: [0.22, 0.22, 0.12, 20], pos: [0.45, 0.18, 0] },
+          { geo: 'cylinder', args: [0.22, 0.22, 0.12, 20], pos: [0, 0.63, 0], rot: [0, 0, Math.PI / 2] }
+        ]
+      },
+      {
+        type: 't_junction_pipe', name: 'T-Junction Pipe', subcategory: 'Fittings', defaultColor: '#64748b', icon: ICONS.cylinder,
+        parts: [
+          { geo: 'cylinder', args: [0.18, 0.18, 1.3, 20], pos: [0, 0.22, 0], rot: [0, 0, Math.PI / 2] },
+          { geo: 'cylinder', args: [0.18, 0.18, 0.65, 20], pos: [0, 0.54, 0] },
+          { geo: 'cylinder', args: [0.23, 0.23, 0.08, 20], pos: [-0.65, 0.22, 0], rot: [0, 0, Math.PI / 2], accent: true, color: '#475569' },
+          { geo: 'cylinder', args: [0.23, 0.23, 0.08, 20], pos: [0.65, 0.22, 0], rot: [0, 0, Math.PI / 2], accent: true, color: '#475569' }
+        ]
+      },
+      {
+        type: 'gate_valve', name: 'Gate Valve', subcategory: 'Valves', defaultColor: '#ef4444', icon: ICONS.gear,
+        parts: [
+          { geo: 'cylinder', args: [0.18, 0.18, 1.0, 18], pos: [0, 0.22, 0], rot: [0, 0, Math.PI / 2], accent: true, color: '#64748b' },
+          { geo: 'cylinder', args: [0.12, 0.12, 0.45, 16], pos: [0, 0.48, 0], accent: true, color: '#94a3b8' },
+          { geo: 'torus', args: [0.26, 0.045, 12, 24], pos: [0, 0.74, 0], rot: [Math.PI / 2, 0, 0] }
+        ]
+      },
+      {
+        type: 'pipe_flange', name: 'Pipe Flange', subcategory: 'Connectors', defaultColor: '#94a3b8', icon: ICONS.torus,
+        parts: [
+          { geo: 'cylinder', args: [0.5, 0.5, 0.12, 24], pos: [0, 0.06, 0] },
+          { geo: 'cylinder', args: [0.24, 0.24, 0.45, 20], pos: [0, 0.28, 0] }
+        ]
+      }
+    ]);
+
+    // --- 14. Construction Tools ---
+    registerCategory('Construction Tools', [
+      {
+        type: 'claw_hammer', name: 'Claw Hammer', subcategory: 'Hand Tools', defaultColor: '#64748b', icon: ICONS.wrench,
+        parts: [
+          { geo: 'cylinder', args: [0.055, 0.065, 1.2, 12], pos: [0, 0.6, 0], accent: true, color: '#b45309' },
+          { geo: 'box', args: [0.65, 0.18, 0.18], pos: [0.05, 1.18, 0] }
+        ]
+      },
+      {
+        type: 'open_wrench', name: 'Open Wrench', subcategory: 'Hand Tools', defaultColor: '#94a3b8', icon: ICONS.wrench,
+        parts: [
+          { geo: 'box', args: [1.3, 0.08, 0.18], pos: [0, 0.06, 0] },
+          { geo: 'torus', args: [0.18, 0.05, 10, 20, Math.PI * 1.4], pos: [-0.72, 0.06, 0], rot: [Math.PI / 2, 0, 0.7] },
+          { geo: 'torus', args: [0.16, 0.05, 10, 20, Math.PI * 1.4], pos: [0.72, 0.06, 0], rot: [Math.PI / 2, 0, 3.8] }
+        ]
+      },
+      {
+        type: 'hand_saw', name: 'Hand Saw', subcategory: 'Cutting', defaultColor: '#cbd5e1', icon: ICONS.wrench,
+        parts: [
+          { geo: 'box', args: [1.3, 0.28, 0.03], pos: [0.2, 0.18, 0] },
+          { geo: 'box', args: [0.35, 0.34, 0.12], pos: [-0.55, 0.22, 0], accent: true, color: '#f59e0b' }
+        ]
+      },
+      {
+        type: 'power_drill', name: 'Power Drill', subcategory: 'Power Tools', defaultColor: '#eab308', icon: ICONS.wrench,
+        parts: [
+          { geo: 'box', args: [0.22, 0.55, 0.2], pos: [0, 0.32, 0] },
+          { geo: 'box', args: [0.75, 0.26, 0.24], pos: [0.18, 0.68, 0] },
+          { geo: 'cylinder', args: [0.08, 0.1, 0.28, 16], pos: [0.68, 0.68, 0], rot: [0, 0, Math.PI / 2], accent: true, color: '#334155' },
+          { geo: 'box', args: [0.32, 0.14, 0.24], pos: [0, 0.07, 0], accent: true, color: '#1e293b' }
+        ]
+      }
+    ]);
+
+    // --- 15. Roads & Infrastructure ---
+    registerCategory('Roads & Infrastructure', [
+      {
+        type: 'road_segment', name: 'Road Segment', subcategory: 'Pavement', defaultColor: '#334155', icon: ICONS.cube,
+        parts: [
+          { geo: 'box', args: [2.4, 0.08, 1.8], pos: [0, 0.04, 0] },
+          { geo: 'box', args: [0.6, 0.09, 0.1], pos: [-0.6, 0.045, 0], accent: true, color: '#facc15' },
+          { geo: 'box', args: [0.6, 0.09, 0.1], pos: [0.6, 0.045, 0], accent: true, color: '#facc15' }
+        ]
+      },
+      {
+        type: 'street_barrier', name: 'Street Barrier', subcategory: 'Safety', defaultColor: '#f97316', icon: ICONS.box,
+        parts: [
+          { geo: 'box', args: [1.6, 0.65, 0.38], pos: [0, 0.325, 0] },
+          { geo: 'box', args: [0.4, 0.66, 0.39], pos: [-0.4, 0.33, 0], accent: true, color: '#f8fafc' },
+          { geo: 'box', args: [0.4, 0.66, 0.39], pos: [0.4, 0.33, 0], accent: true, color: '#f8fafc' }
+        ]
+      },
+      {
+        type: 'traffic_light', name: 'Traffic Light', subcategory: 'Signals', defaultColor: '#1e293b', icon: ICONS.lamp,
+        parts: [
+          { geo: 'cylinder', args: [0.06, 0.08, 1.8, 12], pos: [0, 0.9, 0], accent: true, color: '#64748b' },
+          { geo: 'box', args: [0.36, 0.86, 0.28], pos: [0, 2.05, 0] },
+          { geo: 'sphere', args: [0.09, 12, 12], pos: [0, 2.3, 0.14], accent: true, color: '#ef4444' },
+          { geo: 'sphere', args: [0.09, 12, 12], pos: [0, 2.05, 0.14], accent: true, color: '#facc15' },
+          { geo: 'sphere', args: [0.09, 12, 12], pos: [0, 1.8, 0.14], accent: true, color: '#22c55e' }
+        ]
+      },
+      {
+        type: 'arch_bridge', name: 'Arch Bridge', subcategory: 'Bridges', defaultColor: '#94a3b8', icon: ICONS.home,
+        parts: [
+          { geo: 'box', args: [2.8, 0.14, 1.1], pos: [0, 0.62, 0] },
+          { geo: 'torus', args: [1.1, 0.1, 12, 28, Math.PI], pos: [0, 0.05, 0.45] },
+          { geo: 'torus', args: [1.1, 0.1, 12, 28, Math.PI], pos: [0, 0.05, -0.45] }
+        ]
+      }
+    ]);
+
+    // --- 16. Aircraft & Aviation ---
+    registerCategory('Aircraft & Aviation', [
+      {
+        type: 'jet_airplane', name: 'Jet Airplane', subcategory: 'Commercial', defaultColor: '#e2e8f0', icon: ICONS.plane,
+        parts: [
+          { geo: 'capsule', args: [0.22, 1.8, 12, 20], pos: [0, 0.4, 0], rot: [0, 0, Math.PI / 2] },
+          { geo: 'box', args: [0.55, 0.06, 2.2], pos: [0.1, 0.38, 0], accent: true, color: '#3b82f6' },
+          { geo: 'box', args: [0.35, 0.48, 0.06], pos: [-0.85, 0.7, 0], accent: true, color: '#3b82f6' },
+          { geo: 'box', args: [0.3, 0.05, 0.85], pos: [-0.85, 0.45, 0] }
+        ]
+      },
+      {
+        type: 'helicopter', name: 'Helicopter', subcategory: 'Rotorcraft', defaultColor: '#ef4444', icon: ICONS.plane,
+        parts: [
+          { geo: 'sphere', args: [0.42, 18, 16], pos: [0.2, 0.55, 0] },
+          { geo: 'cylinder', args: [0.1, 0.14, 1.2, 12], pos: [-0.55, 0.62, 0], rot: [0, 0, Math.PI / 2] },
+          { geo: 'box', args: [2.2, 0.04, 0.14], pos: [0.1, 1.05, 0], accent: true, color: '#1e293b' },
+          { geo: 'box', args: [0.14, 0.04, 2.2], pos: [0.1, 1.05, 0], accent: true, color: '#1e293b' },
+          { geo: 'cylinder', args: [0.03, 0.03, 1.2, 8], pos: [0.1, 0.05, 0.32], rot: [0, 0, Math.PI / 2], accent: true, color: '#64748b' },
+          { geo: 'cylinder', args: [0.03, 0.03, 1.2, 8], pos: [0.1, 0.05, -0.32], rot: [0, 0, Math.PI / 2], accent: true, color: '#64748b' }
+        ]
+      },
+      {
+        type: 'propeller', name: 'Aircraft Propeller', subcategory: 'Propulsion', defaultColor: '#475569', icon: ICONS.gear,
+        parts: [
+          { geo: 'cone', args: [0.18, 0.35, 16], pos: [0, 0.7, 0.15], rot: [Math.PI / 2, 0, 0], accent: true, color: '#cbd5e1' },
+          { geo: 'box', args: [0.16, 1.4, 0.05], pos: [0, 0.7, 0] },
+          { geo: 'box', args: [1.4, 0.16, 0.05], pos: [0, 0.7, 0] }
+        ]
+      },
+      {
+        type: 'radar_dish', name: 'Radar Dish', subcategory: 'Avionics', defaultColor: '#cbd5e1', icon: ICONS.sphere,
+        parts: [
+          { geo: 'cylinder', args: [0.25, 0.35, 0.6, 16], pos: [0, 0.3, 0], accent: true, color: '#475569' },
+          { geo: 'sphere', args: [0.65, 20, 14, 0, Math.PI * 2, 0, 1.1], pos: [0, 1.0, 0], rot: [2.2, 0, 0] }
+        ]
+      }
+    ]);
+
+    // --- 17. Marine & Ships ---
+    registerCategory('Marine & Ships', [
+      {
+        type: 'cargo_ship', name: 'Cargo Ship', subcategory: 'Vessels', defaultColor: '#dc2626', icon: ICONS.anchor,
+        parts: [
+          { geo: 'box', args: [2.4, 0.45, 0.85], pos: [0, 0.225, 0] },
+          { geo: 'box', args: [0.55, 0.65, 0.75], pos: [-0.75, 0.75, 0], accent: true, color: '#f8fafc' },
+          { geo: 'box', args: [1.1, 0.35, 0.68], pos: [0.25, 0.62, 0], accent: true, color: '#2563eb' }
+        ]
+      },
+      {
+        type: 'sailboat', name: 'Sailboat', subcategory: 'Recreation', defaultColor: '#f8fafc', icon: ICONS.anchor,
+        parts: [
+          { geo: 'box', args: [1.8, 0.32, 0.7], pos: [0, 0.16, 0], accent: true, color: '#3b82f6' },
+          { geo: 'cylinder', args: [0.03, 0.04, 1.7, 10], pos: [0, 1.15, 0], accent: true, color: '#78350f' },
+          { geo: 'cone', args: [0.55, 1.35, 3], pos: [0.15, 1.15, 0] }
+        ]
+      },
+      {
+        type: 'ship_anchor', name: 'Ship Anchor', subcategory: 'Hardware', defaultColor: '#334155', icon: ICONS.anchor,
+        parts: [
+          { geo: 'torus', args: [0.16, 0.04, 10, 20], pos: [0, 1.45, 0] },
+          { geo: 'cylinder', args: [0.06, 0.07, 1.1, 12], pos: [0, 0.75, 0] },
+          { geo: 'box', args: [0.65, 0.09, 0.09], pos: [0, 1.15, 0] },
+          { geo: 'torus', args: [0.45, 0.07, 10, 24, Math.PI], pos: [0, 0.45, 0], rot: [0, 0, Math.PI] }
+        ]
+      },
+      {
+        type: 'marine_buoy', name: 'Marine Buoy', subcategory: 'Navigation', defaultColor: '#ef4444', icon: ICONS.anchor,
+        parts: [
+          { geo: 'cylinder', args: [0.5, 0.45, 0.35, 20], pos: [0, 0.175, 0] },
+          { geo: 'cone', args: [0.35, 0.9, 12], pos: [0, 0.8, 0] },
+          { geo: 'sphere', args: [0.1, 12, 12], pos: [0, 1.32, 0], accent: true, color: '#facc15' }
+        ]
+      }
+    ]);
+
+    // --- 18. Musical Instruments ---
+    registerCategory('Musical Instruments', [
+      {
+        type: 'acoustic_guitar', name: 'Acoustic Guitar', subcategory: 'Strings', defaultColor: '#d97706', icon: ICONS.music,
+        parts: [
+          { geo: 'cylinder', args: [0.36, 0.36, 0.16, 24], pos: [0, 0.38, 0], rot: [Math.PI / 2, 0, 0] },
+          { geo: 'cylinder', args: [0.26, 0.26, 0.16, 24], pos: [0, 0.72, 0], rot: [Math.PI / 2, 0, 0] },
+          { geo: 'cylinder', args: [0.11, 0.11, 0.02, 20], pos: [0, 0.68, 0.085], rot: [Math.PI / 2, 0, 0], accent: true, color: '#1e293b' },
+          { geo: 'box', args: [0.12, 0.85, 0.06], pos: [0, 1.35, 0.02], accent: true, color: '#78350f' }
+        ]
+      },
+      {
+        type: 'grand_piano', name: 'Grand Piano', subcategory: 'Keyboards', defaultColor: '#1e293b', icon: ICONS.music,
+        parts: [
+          { geo: 'box', args: [1.5, 0.25, 1.3], pos: [0, 0.82, 0] },
+          { geo: 'box', args: [1.45, 0.08, 0.35], pos: [0, 0.74, 0.72], accent: true, color: '#f8fafc' },
+          { geo: 'cylinder', args: [0.05, 0.04, 0.7, 10], pos: [-0.62, 0.35, 0.52] },
+          { geo: 'cylinder', args: [0.05, 0.04, 0.7, 10], pos: [0.62, 0.35, 0.52] },
+          { geo: 'cylinder', args: [0.05, 0.04, 0.7, 10], pos: [0, 0.35, -0.52] }
+        ]
+      },
+      {
+        type: 'drum_kit', name: 'Drum Kit', subcategory: 'Percussion', defaultColor: '#dc2626', icon: ICONS.music,
+        parts: [
+          { geo: 'cylinder', args: [0.45, 0.45, 0.5, 24], pos: [0, 0.45, 0], rot: [Math.PI / 2, 0, 0] },
+          { geo: 'cylinder', args: [0.24, 0.24, 0.22, 20], pos: [-0.5, 0.72, 0.1] },
+          { geo: 'cylinder', args: [0.32, 0.32, 0.02, 24], pos: [0.58, 1.15, -0.1], accent: true, color: '#facc15' },
+          { geo: 'cylinder', args: [0.025, 0.025, 1.15, 8], pos: [0.58, 0.575, -0.1], accent: true, color: '#94a3b8' }
+        ]
+      },
+      {
+        type: 'mic_stand', name: 'Microphone Stand', subcategory: 'Audio', defaultColor: '#334155', icon: ICONS.music,
+        parts: [
+          { geo: 'cylinder', args: [0.26, 0.28, 0.05, 20], pos: [0, 0.025, 0] },
+          { geo: 'cylinder', args: [0.025, 0.03, 1.4, 12], pos: [0, 0.72, 0], accent: true, color: '#94a3b8' },
+          { geo: 'sphere', args: [0.09, 14, 14], pos: [0, 1.48, 0.05], accent: true, color: '#cbd5e1' }
+        ]
+      }
+    ]);
+
+    // --- 19. Medical Equipment ---
+    registerCategory('Medical Equipment', [
+      {
+        type: 'hospital_bed', name: 'Hospital Bed', subcategory: 'Patient Care', defaultColor: '#f8fafc', icon: ICONS.med,
+        parts: [
+          { geo: 'box', args: [2.0, 0.22, 1.0], pos: [0, 0.55, 0] },
+          { geo: 'box', args: [1.9, 0.15, 0.92], pos: [0, 0.73, 0], accent: true, color: '#93c5fd' },
+          { geo: 'box', args: [0.08, 0.65, 1.0], pos: [-0.96, 0.72, 0], accent: true, color: '#cbd5e1' },
+          { geo: 'cylinder', args: [0.04, 0.04, 0.45, 10], pos: [-0.85, 0.225, 0.42], accent: true, color: '#64748b' },
+          { geo: 'cylinder', args: [0.04, 0.04, 0.45, 10], pos: [0.85, 0.225, 0.42], accent: true, color: '#64748b' },
+          { geo: 'cylinder', args: [0.04, 0.04, 0.45, 10], pos: [-0.85, 0.225, -0.42], accent: true, color: '#64748b' },
+          { geo: 'cylinder', args: [0.04, 0.04, 0.45, 10], pos: [0.85, 0.225, -0.42], accent: true, color: '#64748b' }
+        ]
+      },
+      {
+        type: 'iv_stand', name: 'IV Stand', subcategory: 'Infusion', defaultColor: '#cbd5e1', icon: ICONS.med,
+        parts: [
+          { geo: 'cylinder', args: [0.3, 0.3, 0.05, 5], pos: [0, 0.025, 0] },
+          { geo: 'cylinder', args: [0.03, 0.035, 1.8, 12], pos: [0, 0.92, 0] },
+          { geo: 'box', args: [0.18, 0.28, 0.08], pos: [0.14, 1.58, 0], accent: true, color: '#38bdf8' }
+        ]
+      },
+      {
+        type: 'stethoscope', name: 'Stethoscope', subcategory: 'Diagnostics', defaultColor: '#3b82f6', icon: ICONS.med,
+        parts: [
+          { geo: 'torus', args: [0.36, 0.035, 10, 28, Math.PI * 1.3], pos: [0, 0.05, 0], rot: [Math.PI / 2, 0, 0] },
+          { geo: 'cylinder', args: [0.12, 0.12, 0.06, 18], pos: [0.38, 0.05, 0.2], accent: true, color: '#cbd5e1' }
+        ]
+      },
+      {
+        type: 'medical_cabinet', name: 'Medical Cabinet', subcategory: 'Storage', defaultColor: '#f8fafc', icon: ICONS.med,
+        parts: [
+          { geo: 'box', args: [1.0, 1.6, 0.55], pos: [0, 0.8, 0] },
+          { geo: 'box', args: [0.28, 0.08, 0.04], pos: [0, 1.15, 0.28], accent: true, color: '#ef4444' },
+          { geo: 'box', args: [0.08, 0.28, 0.04], pos: [0, 1.15, 0.28], accent: true, color: '#ef4444' }
+        ]
+      }
+    ]);
+
+    // --- 20. Architecture Decorations ---
+    registerCategory('Architecture Decorations', [
+      {
+        type: 'classical_column', name: 'Classical Column', subcategory: 'Columns', defaultColor: '#e2e8f0', icon: ICONS.home,
+        parts: [
+          { geo: 'box', args: [0.75, 0.18, 0.75], pos: [0, 0.09, 0] },
+          { geo: 'cylinder', args: [0.24, 0.28, 1.8, 20], pos: [0, 1.08, 0] },
+          { geo: 'box', args: [0.75, 0.18, 0.75], pos: [0, 2.07, 0] }
+        ]
+      },
+      {
+        type: 'stone_archway', name: 'Stone Archway', subcategory: 'Arches', defaultColor: '#cbd5e1', icon: ICONS.home,
+        parts: [
+          { geo: 'box', args: [0.32, 1.2, 0.4], pos: [-0.65, 0.6, 0] },
+          { geo: 'box', args: [0.32, 1.2, 0.4], pos: [0.65, 0.6, 0] },
+          { geo: 'torus', args: [0.65, 0.18, 12, 24, Math.PI], pos: [0, 1.2, 0] }
+        ]
+      },
+      {
+        type: 'balustrade', name: 'Balustrade', subcategory: 'Railings', defaultColor: '#e2e8f0', icon: ICONS.home,
+        parts: [
+          { geo: 'box', args: [1.8, 0.12, 0.28], pos: [0, 0.06, 0] },
+          { geo: 'box', args: [1.8, 0.12, 0.28], pos: [0, 0.94, 0] },
+          ...[-0.6, -0.2, 0.2, 0.6].map(x => ({ geo: 'cylinder', args: [0.08, 0.1, 0.78, 12], pos: [x, 0.5, 0] }))
+        ]
+      },
+      {
+        type: 'tiered_fountain', name: 'Tiered Fountain', subcategory: 'Water Features', defaultColor: '#cbd5e1', icon: ICONS.home,
+        parts: [
+          { geo: 'cylinder', args: [1.0, 0.9, 0.3, 24], pos: [0, 0.15, 0] },
+          { geo: 'cylinder', args: [0.9, 0.9, 0.06, 24], pos: [0, 0.28, 0], accent: true, color: '#38bdf8' },
+          { geo: 'cylinder', args: [0.18, 0.24, 0.8, 16], pos: [0, 0.55, 0] },
+          { geo: 'cylinder', args: [0.55, 0.25, 0.16, 20], pos: [0, 0.95, 0] }
+        ]
+      }
+    ]);
+
+    // --- 21. Doors, Windows & Frames ---
+    registerCategory('Doors, Windows & Frames', [
+      {
+        type: 'panel_door', name: 'Panel Door', subcategory: 'Doors', defaultColor: '#92400e', icon: ICONS.door,
+        parts: [
+          { geo: 'box', args: [1.05, 2.05, 0.12], pos: [0, 1.025, 0], accent: true, color: '#f8fafc' },
+          { geo: 'box', args: [0.88, 1.95, 0.08], pos: [0, 0.98, 0.01] },
+          { geo: 'sphere', args: [0.055, 12, 12], pos: [0.34, 0.95, 0.08], accent: true, color: '#facc15' }
+        ]
+      },
+      {
+        type: 'double_window', name: 'Double Window', subcategory: 'Windows', defaultColor: '#f8fafc', icon: ICONS.door,
+        parts: [
+          { geo: 'box', args: [1.4, 1.1, 0.12], pos: [0, 0.65, 0] },
+          { geo: 'box', args: [0.55, 0.9, 0.04], pos: [-0.34, 0.65, 0.02], accent: true, color: '#bae6fd' },
+          { geo: 'box', args: [0.55, 0.9, 0.04], pos: [0.34, 0.65, 0.02], accent: true, color: '#bae6fd' }
+        ]
+      },
+      {
+        type: 'sliding_door', name: 'Sliding Door', subcategory: 'Doors', defaultColor: '#475569', icon: ICONS.door,
+        parts: [
+          { geo: 'box', args: [1.8, 2.0, 0.12], pos: [0, 1.0, 0] },
+          { geo: 'box', args: [0.76, 1.8, 0.04], pos: [-0.42, 1.0, 0.03], accent: true, color: '#bae6fd' },
+          { geo: 'box', args: [0.76, 1.8, 0.04], pos: [0.42, 1.0, -0.02], accent: true, color: '#bae6fd' }
+        ]
+      },
+      {
+        type: 'door_frame', name: 'Door Frame', subcategory: 'Frames', defaultColor: '#cbd5e1', icon: ICONS.door,
+        parts: [
+          { geo: 'box', args: [0.14, 2.0, 0.18], pos: [-0.5, 1.0, 0] },
+          { geo: 'box', args: [0.14, 2.0, 0.18], pos: [0.5, 1.0, 0] },
+          { geo: 'box', args: [1.14, 0.14, 0.18], pos: [0, 2.07, 0] }
+        ]
+      }
+    ]);
+
+    // --- 22. Storage & Containers ---
+    registerCategory('Storage & Containers', [
+      {
+        type: 'wooden_crate', name: 'Wooden Crate', subcategory: 'Crates', defaultColor: '#b45309', icon: ICONS.box,
+        parts: [
+          { geo: 'box', args: [1.1, 1.0, 1.1], pos: [0, 0.5, 0] },
+          { geo: 'box', args: [1.14, 0.12, 1.14], pos: [0, 0.94, 0], accent: true, color: '#92400e' },
+          { geo: 'box', args: [1.14, 0.12, 1.14], pos: [0, 0.06, 0], accent: true, color: '#92400e' }
+        ]
+      },
+      {
+        type: 'steel_barrel', name: 'Steel Barrel', subcategory: 'Drums', defaultColor: '#2563eb', icon: ICONS.cylinder,
+        parts: [
+          { geo: 'cylinder', args: [0.44, 0.44, 1.25, 24], pos: [0, 0.625, 0] },
+          { geo: 'torus', args: [0.45, 0.025, 10, 24], pos: [0, 0.35, 0], rot: [Math.PI / 2, 0, 0], accent: true, color: '#1e40af' },
+          { geo: 'torus', args: [0.45, 0.025, 10, 24], pos: [0, 0.9, 0], rot: [Math.PI / 2, 0, 0], accent: true, color: '#1e40af' }
+        ]
+      },
+      {
+        type: 'storage_bin', name: 'Storage Bin', subcategory: 'Totes', defaultColor: '#0ea5e9', icon: ICONS.box,
+        parts: [
+          { geo: 'box', args: [1.1, 0.62, 0.78], pos: [0, 0.31, 0] },
+          { geo: 'box', args: [1.16, 0.08, 0.84], pos: [0, 0.65, 0], accent: true, color: '#0369a1' }
+        ]
+      },
+      {
+        type: 'cargo_pallet', name: 'Cargo Pallet', subcategory: 'Logistics', defaultColor: '#d97706', icon: ICONS.box,
+        parts: [
+          { geo: 'box', args: [1.4, 0.04, 1.2], pos: [0, 0.14, 0] },
+          { geo: 'box', args: [1.4, 0.04, 1.2], pos: [0, 0.02, 0] },
+          { geo: 'box', args: [0.16, 0.08, 1.2], pos: [-0.55, 0.08, 0] },
+          { geo: 'box', args: [0.16, 0.08, 1.2], pos: [0, 0.08, 0] },
+          { geo: 'box', args: [0.16, 0.08, 1.2], pos: [0.55, 0.08, 0] }
+        ]
+      }
+    ]);
+
+    // --- 23. Food & Kitchen Objects ---
+    registerCategory('Food & Kitchen Objects', [
+      {
+        type: 'coffee_mug', name: 'Coffee Mug', subcategory: 'Drinkware', defaultColor: '#f8fafc', icon: ICONS.cup,
+        parts: [
+          { geo: 'cylinder', args: [0.3, 0.28, 0.65, 24], pos: [0, 0.325, 0] },
+          { geo: 'cylinder', args: [0.26, 0.26, 0.02, 24], pos: [0, 0.62, 0], accent: true, color: '#451a03' },
+          { geo: 'torus', args: [0.16, 0.04, 10, 20, Math.PI], pos: [0.3, 0.34, 0], rot: [0, 0, -Math.PI / 2] }
+        ]
+      },
+      {
+        type: 'wine_bottle', name: 'Wine Bottle', subcategory: 'Beverages', defaultColor: '#15803d', icon: ICONS.flask,
+        parts: [
+          { geo: 'cylinder', args: [0.22, 0.22, 0.72, 24], pos: [0, 0.36, 0] },
+          { geo: 'cylinder', args: [0.08, 0.22, 0.28, 24], pos: [0, 0.86, 0] },
+          { geo: 'cylinder', args: [0.08, 0.08, 0.3, 20], pos: [0, 1.15, 0] },
+          { geo: 'cylinder', args: [0.225, 0.225, 0.28, 24], pos: [0, 0.4, 0], accent: true, color: '#fef3c7' }
+        ]
+      },
+      {
+        type: 'dinner_plate', name: 'Dinner Plate', subcategory: 'Tableware', defaultColor: '#f8fafc', icon: ICONS.sphere,
+        parts: [
+          { geo: 'cylinder', args: [0.65, 0.48, 0.08, 32], pos: [0, 0.04, 0] },
+          { geo: 'torus', args: [0.46, 0.015, 8, 32], pos: [0, 0.08, 0], rot: [Math.PI / 2, 0, 0], accent: true, color: '#cbd5e1' }
+        ]
+      },
+      {
+        type: 'layer_cake', name: 'Layer Cake', subcategory: 'Desserts', defaultColor: '#fbcfe8', icon: ICONS.cup,
+        parts: [
+          { geo: 'cylinder', args: [0.55, 0.55, 0.32, 28], pos: [0, 0.16, 0] },
+          { geo: 'cylinder', args: [0.38, 0.38, 0.28, 28], pos: [0, 0.46, 0], accent: true, color: '#f472b6' },
+          { geo: 'sphere', args: [0.07, 12, 12], pos: [0, 0.65, 0], accent: true, color: '#ef4444' }
+        ]
+      }
+    ]);
+
+    // --- 24. Jewelry & Accessories ---
+    registerCategory('Jewelry & Accessories', [
+      {
+        type: 'diamond_ring', name: 'Diamond Ring', subcategory: 'Rings', defaultColor: '#facc15', icon: ICONS.gem,
+        parts: [
+          { geo: 'torus', args: [0.42, 0.07, 16, 36], pos: [0, 0.48, 0] },
+          { geo: 'octahedron', args: [0.18, 0], pos: [0, 0.98, 0], accent: true, color: '#bae6fd' }
+        ]
+      },
+      {
+        type: 'wristwatch', name: 'Wristwatch', subcategory: 'Watches', defaultColor: '#94a3b8', icon: ICONS.gem,
+        parts: [
+          { geo: 'torus', args: [0.4, 0.07, 12, 28], pos: [0, 0.45, 0] },
+          { geo: 'cylinder', args: [0.24, 0.24, 0.12, 24], pos: [0, 0.88, 0] },
+          { geo: 'cylinder', args: [0.2, 0.2, 0.02, 24], pos: [0, 0.945, 0], accent: true, color: '#1e293b' }
+        ]
+      },
+      {
+        type: 'pendant_necklace', name: 'Pendant Necklace', subcategory: 'Necklaces', defaultColor: '#facc15', icon: ICONS.gem,
+        parts: [
+          { geo: 'torus', args: [0.5, 0.025, 10, 32], pos: [0, 0.55, 0], rot: [Math.PI / 2, 0, 0] },
+          { geo: 'octahedron', args: [0.15, 0], pos: [0, 0.55, 0.56], accent: true, color: '#ec4899' }
+        ]
+      },
+      {
+        type: 'royal_crown', name: 'Royal Crown', subcategory: 'Headwear', defaultColor: '#facc15', icon: ICONS.gem,
+        parts: [
+          { geo: 'cylinder', args: [0.48, 0.44, 0.25, 24], pos: [0, 0.125, 0] },
+          ...Array.from({ length: 6 }, (_, i) => {
+            const a = (i * Math.PI) / 3;
+            return { geo: 'cone', args: [0.1, 0.34, 8], pos: [Math.cos(a) * 0.43, 0.4, Math.sin(a) * 0.43] };
+          })
+        ]
+      }
+    ]);
+
+    // --- 25. Science & Laboratory Equipment ---
+    registerCategory('Science & Laboratory Equipment', [
+      {
+        type: 'erlenmeyer_flask', name: 'Erlenmeyer Flask', subcategory: 'Glassware', defaultColor: '#bae6fd', icon: ICONS.flask,
+        parts: [
+          { geo: 'cone', args: [0.45, 0.78, 24], pos: [0, 0.39, 0] },
+          { geo: 'cylinder', args: [0.12, 0.14, 0.42, 20], pos: [0, 0.92, 0] },
+          { geo: 'cone', args: [0.38, 0.35, 24], pos: [0, 0.19, 0], accent: true, color: '#22c55e' }
+        ]
+      },
+      {
+        type: 'microscope', name: 'Microscope', subcategory: 'Optics', defaultColor: '#f8fafc', icon: ICONS.flask,
+        parts: [
+          { geo: 'box', args: [0.6, 0.1, 0.75], pos: [0, 0.05, 0], accent: true, color: '#334155' },
+          { geo: 'box', args: [0.14, 0.9, 0.16], pos: [0, 0.5, -0.24] },
+          { geo: 'box', args: [0.45, 0.05, 0.45], pos: [0, 0.42, 0.05], accent: true, color: '#1e293b' },
+          { geo: 'cylinder', args: [0.08, 0.08, 0.55, 16], pos: [0, 0.92, 0.05], rot: [0.25, 0, 0], accent: true, color: '#475569' }
+        ]
+      },
+      {
+        type: 'test_tube_rack', name: 'Test Tube Rack', subcategory: 'Holders', defaultColor: '#d97706', icon: ICONS.flask,
+        parts: [
+          { geo: 'box', args: [1.2, 0.06, 0.35], pos: [0, 0.03, 0] },
+          { geo: 'box', args: [1.2, 0.05, 0.35], pos: [0, 0.55, 0] },
+          ...[-0.36, 0, 0.36].map(x => ({ geo: 'capsule', args: [0.07, 0.65, 8, 12], pos: [x, 0.48, 0], accent: true, color: '#38bdf8' }))
+        ]
+      },
+      {
+        type: 'glass_beaker', name: 'Glass Beaker', subcategory: 'Glassware', defaultColor: '#e0f2fe', icon: ICONS.flask,
+        parts: [
+          { geo: 'cylinder', args: [0.38, 0.38, 0.85, 24], pos: [0, 0.425, 0] },
+          { geo: 'cylinder', args: [0.35, 0.35, 0.45, 24], pos: [0, 0.24, 0], accent: true, color: '#3b82f6' }
+        ]
+      }
+    ]);
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    function loadStoredList(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : [];
+      } catch {
+        return [];
+      }
+    }
+
+    const state = {
+      projectId: generateId('proj'),
+      projectName: 'Untitled Model',
+      objects: [], // Array of top-level THREE.Mesh or THREE.Group
+      selectedObjects: [], // Multi-selection array
+      selectedObject: null, // Primary selected object
+      clipboard: null, // Serialized object data
+      history: [],
+      historyIndex: -1,
+      isApplyingHistory: false,
+      snapEnabled: false,
+      hasUnsavedChanges: false,
+      objectCounters: {},
+      favorites: loadStoredList(FAVORITES_KEY),
+      recent: loadStoredList(RECENT_KEY),
+      expandedCategories: new Set(['Basic Solids', 'Mechanical Parts'])
+    };
+
+    // =========================================================================
+    // 3. THREE.JS WORKSPACE SETUP
+    // =========================================================================
+    const canvasContainer = document.getElementById('canvas-container');
+    const viewportWrapper = document.getElementById('viewport-wrapper');
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#F1F5F9');
+    scene.fog = new THREE.Fog('#F1F5F9', 34, 85);
+
+    const camera = new THREE.PerspectiveCamera(
+      45,
+      canvasContainer.clientWidth / Math.max(canvasContainer.clientHeight, 1),
+      0.1,
+      200
+    );
+    camera.position.set(5.5, 4.5, 6.8);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(canvasContainer.clientWidth, canvasContainer.clientHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    canvasContainer.appendChild(renderer.domElement);
+
+    // 3-Point Studio Lighting for Bright Light Design Workspace
+    const ambientLight = new THREE.AmbientLight(0xffffff, 0.72);
+    scene.add(ambientLight);
+
+    const hemiLight = new THREE.HemisphereLight(0xffffff, 0xe2e8f0, 0.75);
+    hemiLight.position.set(0, 20, 0);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
+    dirLight.position.set(9, 16, 11);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 2048;
+    dirLight.shadow.mapSize.height = 2048;
+    dirLight.shadow.camera.near = 1;
+    dirLight.shadow.camera.far = 50;
+    const d = 14;
+    dirLight.shadow.camera.left = -d;
+    dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.top = d;
+    dirLight.shadow.camera.bottom = -d;
+    dirLight.shadow.bias = -0.0004;
+    dirLight.shadow.normalBias = 0.02;
+    scene.add(dirLight);
+
+    const fillLight = new THREE.DirectionalLight(0xf8fafc, 0.45);
+    fillLight.position.set(-10, 8, -9);
+    scene.add(fillLight);
+
+    // White 3D Working Platform with Depth & Soft Studio Shadows (top surface at y = 0)
+    const stageGroup = new THREE.Group();
+
+    const deckGeo = new THREE.BoxGeometry(24, 0.14, 24);
+    const deckMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      roughness: 0.72,
+      metalness: 0.02
+    });
+    const deckMesh = new THREE.Mesh(deckGeo, deckMat);
+    deckMesh.position.y = -0.07;
+    deckMesh.receiveShadow = true;
+    deckMesh.castShadow = true;
+    stageGroup.add(deckMesh);
+
+    const plinthGeo = new THREE.BoxGeometry(24.36, 0.14, 24.36);
+    const plinthMat = new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0,
+      roughness: 0.85,
+      metalness: 0.02
+    });
+    const plinthMesh = new THREE.Mesh(plinthGeo, plinthMat);
+    plinthMesh.position.y = -0.21;
+    plinthMesh.receiveShadow = true;
+    plinthMesh.castShadow = true;
+    stageGroup.add(plinthMesh);
+
+    // Outer studio floor to catch soft platform shadow against #F1F5F9 background
+    const shadowFloorGeo = new THREE.PlaneGeometry(120, 120);
+    const shadowFloorMat = new THREE.ShadowMaterial({ opacity: 0.08 });
+    const shadowFloor = new THREE.Mesh(shadowFloorGeo, shadowFloorMat);
+    shadowFloor.rotation.x = -Math.PI / 2;
+    shadowFloor.position.y = -0.282;
+    shadowFloor.receiveShadow = true;
+    stageGroup.add(shadowFloor);
+
+    scene.add(stageGroup);
+
+    // Selection Bounding Box Helper
+    let selectionBoxHelper = null;
+
+    // OrbitControls
+    const orbitControls = new OrbitControls(camera, renderer.domElement);
+    orbitControls.target.set(0, 0.35, 0);
+    orbitControls.enableDamping = true;
+    orbitControls.dampingFactor = 0.07;
+    orbitControls.maxPolarAngle = Math.PI * 0.485;
+    orbitControls.minDistance = 1.8;
+    orbitControls.maxDistance = 55;
+
+    // Compact TransformControls
+    const transformControls = new TransformControls(camera, renderer.domElement);
+    transformControls.setSize(0.65);
+    scene.add(transformControls);
+
+    let isGizmoDragging = false;
+    transformControls.addEventListener('dragging-changed', (event) => {
+      orbitControls.enabled = !event.value;
+      isGizmoDragging = event.value;
+      if (!event.value && state.selectedObject) {
+        // Finished dragging gizmo -> push history snapshot
+        syncPropertiesPanel();
+        pushHistory();
+        markUnsaved();
+      }
+    });
+
+    transformControls.addEventListener('objectChange', () => {
+      if (state.selectedObject) {
+        // Clamp scale to prevent zero/negative disappearance
+        state.selectedObject.scale.x = Math.max(0.05, state.selectedObject.scale.x);
+        state.selectedObject.scale.y = Math.max(0.05, state.selectedObject.scale.y);
+        state.selectedObject.scale.z = Math.max(0.05, state.selectedObject.scale.z);
+        updateSelectionBox();
+        syncPropertiesPanel();
+      }
+    });
+
+    // Responsive ResizeObserver & Explicit Viewport Sync
+    function resizeThreeViewport() {
+      const w = canvasContainer.clientWidth;
+      const h = Math.max(canvasContainer.clientHeight, 1);
+      if (w <= 0 || h <= 0) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+    }
+
+    const resizeObserver = new ResizeObserver(resizeThreeViewport);
+    resizeObserver.observe(canvasContainer);
+
+    // Animation Loop
+    function animate() {
+      requestAnimationFrame(animate);
+      orbitControls.update();
+      if (selectionBoxHelper && state.selectedObject) {
+        selectionBoxHelper.update();
+      }
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    // =========================================================================
+    // 4. PROCEDURAL GEOMETRY & MATERIAL FACTORY (SUPPORTS GROUPS & COMPOSITES)
+    // =========================================================================
+    function generateId(prefix = 'obj') {
+      return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function buildPartGeometry(part) {
+      const a = part.args || [1, 1, 1];
+      switch (part.geo) {
+        case 'box': return new THREE.BoxGeometry(...a);
+        case 'sphere': return new THREE.SphereGeometry(...a);
+        case 'cylinder': return new THREE.CylinderGeometry(...a);
+        case 'cone': return new THREE.ConeGeometry(...a);
+        case 'torus': return new THREE.TorusGeometry(...a);
+        case 'capsule': return new THREE.CapsuleGeometry(...a);
+        case 'dodecahedron': return new THREE.DodecahedronGeometry(...a);
+        case 'icosahedron': return new THREE.IcosahedronGeometry(...a);
+        case 'octahedron': return new THREE.OctahedronGeometry(...a);
+        default: return new THREE.BoxGeometry(1, 1, 1);
+      }
+    }
+
+    function getCatalogItem(type) {
+      return COMPONENT_CATALOG.find(c => c.type === type) || COMPONENT_CATALOG[0];
+    }
+
+    function getPrimaryMaterial(obj) {
+      if (!obj) return null;
+      if (obj.isMesh) return obj.material;
+      let fallback = null;
+      let primary = null;
+      obj.traverse(child => {
+        if (child.isMesh && child.material) {
+          if (!fallback) fallback = child.material;
+          if (!primary && !child.userData?.isAccent) primary = child.material;
+        }
+      });
+      return primary || fallback;
+    }
+
+    function applyToObjectMaterials(obj, fn, { includeAccentColor = false } = {}) {
+      if (!obj) return;
+      obj.traverse(child => {
+        if (child.isMesh && child.material) {
+          fn(child.material, Boolean(child.userData?.isAccent), includeAccentColor);
+        }
+      });
+    }
+
+    function computeLocalBaseSize(obj) {
+      const prevScale = obj.scale.clone();
+      const prevPos = obj.position.clone();
+      const prevRot = obj.rotation.clone();
+      obj.scale.set(1, 1, 1);
+      obj.position.set(0, 0, 0);
+      obj.rotation.set(0, 0, 0);
+      obj.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(obj);
+      obj.scale.copy(prevScale);
+      obj.position.copy(prevPos);
+      obj.rotation.copy(prevRot);
+      obj.updateMatrixWorld(true);
+      if (box.isEmpty()) return { w: 1, h: 1, d: 1, minY: 0 };
+      return {
+        w: Math.max(0.05, box.max.x - box.min.x),
+        h: Math.max(0.05, box.max.y - box.min.y),
+        d: Math.max(0.05, box.max.z - box.min.z),
+        minY: box.min.y
+      };
+    }
+
+    function createSceneObject(data, { selectAfter = true, recordHistory = true, attachToScene = true } = {}) {
+      const matData = data.material || {};
+      const opacity = typeof matData.opacity === 'number' ? matData.opacity : 1;
+      const roughness = typeof matData.roughness === 'number' ? matData.roughness : 0.4;
+      const metalness = typeof matData.metalness === 'number' ? matData.metalness : 0.15;
+      const wireframe = Boolean(matData.wireframe);
+
+      let rootObj;
+
+      if (data.type === 'group') {
+        rootObj = new THREE.Group();
+        rootObj.name = data.name || 'Group';
+        const children = Array.isArray(data.children) ? data.children : [];
+        for (const childData of children) {
+          const childObj = createSceneObject(childData, { selectAfter: false, recordHistory: false, attachToScene: false });
+          rootObj.add(childObj);
+        }
+      } else {
+        const catalogItem = getCatalogItem(data.type);
+        const primaryColor = matData.color || catalogItem.defaultColor;
+        const parts = catalogItem.parts || [{ geo: 'box', args: [1, 1, 1], pos: [0, 0.5, 0] }];
+
+        if (parts.length === 1 && !parts[0].rot && !parts[0].accent) {
+          const geometry = buildPartGeometry(parts[0]);
+          const material = new THREE.MeshStandardMaterial({
+            color: new THREE.Color(primaryColor),
+            roughness,
+            metalness,
+            transparent: opacity < 1,
+            opacity,
+            wireframe
+          });
+          rootObj = new THREE.Mesh(geometry, material);
+          rootObj.castShadow = true;
+          rootObj.receiveShadow = true;
+          if (parts[0].pos) {
+            // Center geometry at local origin for clean scaling/rotation
+            geometry.translate(0, 0, 0);
+          }
+        } else {
+          rootObj = new THREE.Group();
+          for (const part of parts) {
+            const pGeo = buildPartGeometry(part);
+            const pColor = part.accent ? (part.color || '#64748b') : primaryColor;
+            const pMat = new THREE.MeshStandardMaterial({
+              color: new THREE.Color(pColor),
+              roughness: typeof part.roughness === 'number' ? part.roughness : roughness,
+              metalness: typeof part.metalness === 'number' ? part.metalness : metalness,
+              transparent: opacity < 1,
+              opacity,
+              wireframe: Boolean(part.wireframe) || wireframe
+            });
+            const pMesh = new THREE.Mesh(pGeo, pMat);
+            pMesh.castShadow = true;
+            pMesh.receiveShadow = true;
+            if (part.pos) pMesh.position.set(...part.pos);
+            if (part.rot) pMesh.rotation.set(...part.rot);
+            pMesh.userData = { isAccent: Boolean(part.accent) };
+            rootObj.add(pMesh);
+          }
+        }
+
+        if (!data.name) {
+          state.objectCounters[data.type] = (state.objectCounters[data.type] || 0) + 1;
+          rootObj.name = `${catalogItem.name} ${state.objectCounters[data.type]}`;
+        } else {
+          rootObj.name = data.name;
+        }
+      }
+
+      const baseMetrics = computeLocalBaseSize(rootObj);
+
+      // Position, Rotation, Scale
+      if (data.position) {
+        rootObj.position.set(data.position.x, data.position.y, data.position.z);
+      } else {
+        const restY = rootObj.isMesh ? baseMetrics.h / 2 : -baseMetrics.minY;
+        rootObj.position.set(0, Math.max(0, restY), 0);
+      }
+
+      if (data.rotation) {
+        rootObj.rotation.set(data.rotation.x, data.rotation.y, data.rotation.z);
+      }
+
+      if (data.scale) {
+        rootObj.scale.set(
+          Math.max(0.05, data.scale.x),
+          Math.max(0.05, data.scale.y),
+          Math.max(0.05, data.scale.z)
+        );
+      }
+
+      rootObj.userData = {
+        id: data.id || generateId('obj'),
+        type: data.type,
+        materialPreset: matData.preset || 'standard',
+        baseSize: { w: baseMetrics.w, h: baseMetrics.h, d: baseMetrics.d }
+      };
+
+      if (attachToScene) {
+        scene.add(rootObj);
+        state.objects.push(rootObj);
+        renderSceneHierarchy();
+        if (selectAfter) {
+          selectObject(rootObj);
+        }
+        if (recordHistory && !state.isApplyingHistory) {
+          pushHistory();
+          markUnsaved();
+        }
+      }
+      return rootObj;
+    }
+
+    function serializeObject(obj) {
+      const mat = getPrimaryMaterial(obj);
+      const base = {
+        id: obj.userData.id,
+        type: obj.userData.type,
+        name: obj.name,
+        position: { x: obj.position.x, y: obj.position.y, z: obj.position.z },
+        rotation: { x: obj.rotation.x, y: obj.rotation.y, z: obj.rotation.z },
+        scale: { x: obj.scale.x, y: obj.scale.y, z: obj.scale.z },
+        material: mat ? {
+          color: '#' + mat.color.getHexString(),
+          preset: obj.userData.materialPreset || 'standard',
+          roughness: mat.roughness,
+          metalness: mat.metalness,
+          opacity: mat.opacity,
+          wireframe: mat.wireframe
+        } : { color: '#3b82f6', preset: 'standard', roughness: 0.4, metalness: 0.15, opacity: 1, wireframe: false }
+      };
+      if (obj.userData.type === 'group') {
+        base.children = obj.children.map(serializeObject);
+      }
+      return base;
+    }
+
+    function disposeObject3D(obj) {
+      obj.traverse(child => {
+        if (child.isMesh) {
+          if (child.geometry) child.geometry.dispose();
+          if (child.material) {
+            if (Array.isArray(child.material)) child.material.forEach(m => m.dispose());
+            else child.material.dispose();
+          }
+        }
+      });
+    }
+
+    function removeObjectFromScene(obj, { recordHistory = true } = {}) {
+      if (!obj) return;
+      if (state.selectedObjects.includes(obj)) {
+        state.selectedObjects = state.selectedObjects.filter(o => o !== obj);
+        state.selectedObject = state.selectedObjects[state.selectedObjects.length - 1] || null;
+        if (state.selectedObject) transformControls.attach(state.selectedObject);
+        else transformControls.detach();
+        updateSelectionBox();
+        syncPropertiesPanel();
+      }
+      scene.remove(obj);
+      disposeObject3D(obj);
+      state.objects = state.objects.filter(o => o !== obj);
+      renderSceneHierarchy();
+      updateToolbarButtonStates();
+      if (recordHistory && !state.isApplyingHistory) {
+        pushHistory();
+        markUnsaved();
+      }
+    }
+
+    // =========================================================================
+    // 5. SELECTION, MULTI-SELECTION & TRANSFORM CONTROLS
+    // =========================================================================
+    let extraSelectionHelpers = [];
+
+    function updateSelectionBox() {
+      if (selectionBoxHelper) {
+        scene.remove(selectionBoxHelper);
+        selectionBoxHelper.dispose();
+        selectionBoxHelper = null;
+      }
+      for (const h of extraSelectionHelpers) {
+        scene.remove(h);
+        h.dispose();
+      }
+      extraSelectionHelpers = [];
+
+      if (state.selectedObject) {
+        selectionBoxHelper = new THREE.BoxHelper(state.selectedObject, 0x60a5fa);
+        scene.add(selectionBoxHelper);
+      }
+      for (const obj of state.selectedObjects) {
+        if (obj !== state.selectedObject) {
+          const helper = new THREE.BoxHelper(obj, 0x93c5fd);
+          scene.add(helper);
+          extraSelectionHelpers.push(helper);
+        }
+      }
+    }
+
+    function selectObject(obj, { additive = false } = {}) {
+      if (!obj) {
+        state.selectedObjects = [];
+        state.selectedObject = null;
+        transformControls.detach();
+      } else if (additive) {
+        if (state.selectedObjects.includes(obj)) {
+          state.selectedObjects = state.selectedObjects.filter(o => o !== obj);
+        } else {
+          state.selectedObjects.push(obj);
+        }
+        state.selectedObject = state.selectedObjects[state.selectedObjects.length - 1] || null;
+        if (state.selectedObject) transformControls.attach(state.selectedObject);
+        else transformControls.detach();
+      } else {
+        state.selectedObjects = [obj];
+        state.selectedObject = obj;
+        transformControls.attach(obj);
+      }
+      updateSelectionBox();
+      syncPropertiesPanel();
+      renderSceneHierarchy();
+      updateToolbarButtonStates();
+    }
+
+    function deselectObject() {
+      selectObject(null);
+    }
+
+    function findTopLevelObject(hitObj) {
+      let curr = hitObj;
+      while (curr) {
+        if (state.objects.includes(curr)) return curr;
+        curr = curr.parent;
+      }
+      return null;
+    }
+
+    // Raycasting on pointer click (recursive for multi-part components & groups)
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2();
+    let pointerDownPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      if (e.button !== 0 || isGizmoDragging) return;
+      const dx = e.clientX - pointerDownPos.x;
+      const dy = e.clientY - pointerDownPos.y;
+      if (Math.hypot(dx, dy) > 5) return; // Was a camera orbit drag
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+      const intersects = raycaster.intersectObjects(state.objects, true);
+      if (intersects.length > 0) {
+        const topObj = findTopLevelObject(intersects[0].object);
+        if (topObj) {
+          selectObject(topObj, { additive: e.shiftKey });
+        }
+      } else if (!e.shiftKey) {
+        deselectObject();
+      }
+    });
+
+    // Transform Mode Buttons (Move / Rotate / Scale)
+    const transformModeBtns = document.querySelectorAll('.transform-mode-btn');
+    function setTransformMode(mode) {
+      transformControls.setMode(mode);
+      transformModeBtns.forEach(btn => {
+        const isActive = btn.dataset.transformMode === mode;
+        btn.classList.toggle('bg-[#3B82F6]', isActive);
+        btn.classList.toggle('text-white', isActive);
+        btn.classList.toggle('text-[#334155]', !isActive);
+      });
+    }
+    transformModeBtns.forEach(btn => {
+      btn.addEventListener('click', () => setTransformMode(btn.dataset.transformMode));
+    });
+
+    // Snap & Camera Reset
+    document.getElementById('btn-toggle-snap').addEventListener('click', (e) => {
+      state.snapEnabled = !state.snapEnabled;
+      transformControls.setTranslationSnap(state.snapEnabled ? 0.5 : null);
+      transformControls.setRotationSnap(state.snapEnabled ? THREE.MathUtils.degToRad(15) : null);
+      transformControls.setScaleSnap(state.snapEnabled ? 0.25 : null);
+      const btn = e.currentTarget;
+      btn.classList.toggle('bg-[#DBEAFE]', state.snapEnabled);
+      btn.classList.toggle('text-[#1D4ED8]', state.snapEnabled);
+      showToast(state.snapEnabled ? 'Snapping enabled (0.5u / 15°)' : 'Snapping disabled', 'info');
+    });
+
+    document.getElementById('btn-reset-camera').addEventListener('click', () => {
+      camera.position.set(5.5, 4.5, 6.8);
+      orbitControls.target.set(0, 0.35, 0);
+      orbitControls.update();
+      showToast('Camera view reset', 'info');
+    });
+
+    // =========================================================================
+    // 6. LEFT SIDEBAR: FAVORITES, RECENT, EXPANDABLE CATEGORIES & DRAG-DROP
+    // =========================================================================
+    const componentsContainer = document.getElementById('components-container');
+    const searchInput = document.getElementById('component-search');
+    const clearSearchBtn = document.getElementById('clear-search-btn');
+    const dropOverlay = document.getElementById('drop-overlay');
+    const hoverPopover = document.getElementById('library-hover-popover');
+    let hoverHideTimer = null;
+
+    function positionHoverPopover(anchorEl) {
+      const rect = anchorEl.getBoundingClientRect();
+      const sidebarRect = document.getElementById('left-sidebar').getBoundingClientRect();
+      const left = sidebarRect.right + 10;
+      const maxTop = window.innerHeight - hoverPopover.offsetHeight - 12;
+      const top = Math.max(64, Math.min(rect.top, maxTop));
+      hoverPopover.style.left = `${left}px`;
+      hoverPopover.style.top = `${top}px`;
+    }
+
+    function showHoverPopover(anchorEl, htmlContent) {
+      if (hoverHideTimer) {
+        clearTimeout(hoverHideTimer);
+        hoverHideTimer = null;
+      }
+      hoverPopover.innerHTML = htmlContent;
+      hoverPopover.classList.remove('hidden');
+      positionHoverPopover(anchorEl);
+      requestAnimationFrame(() => {
+        hoverPopover.classList.remove('opacity-0', '-translate-x-1');
+        hoverPopover.classList.add('opacity-100', 'translate-x-0');
+      });
+    }
+
+    function hideHoverPopover(immediate = false) {
+      if (hoverHideTimer) clearTimeout(hoverHideTimer);
+      if (immediate) {
+        hoverPopover.classList.add('hidden', 'opacity-0', '-translate-x-1');
+        hoverPopover.classList.remove('opacity-100', 'translate-x-0');
+        return;
+      }
+      hoverPopover.classList.add('opacity-0', '-translate-x-1');
+      hoverPopover.classList.remove('opacity-100', 'translate-x-0');
+      hoverHideTimer = setTimeout(() => {
+        hoverPopover.classList.add('hidden');
+      }, 150);
+    }
+
+    function showCategoryHoverDetails(anchorEl, category, items) {
+      const desc = CATEGORY_DESCRIPTIONS[category] || `Collection of ${items.length} customizable 3D ${category.toLowerCase()} components.`;
+      const previewItems = items.slice(0, 6);
+      const extraCount = items.length - previewItems.length;
+      showHoverPopover(anchorEl, `
+        <div class="space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h4 class="text-xs font-semibold text-[#334155]">${escapeHtml(category)}</h4>
+              <p class="text-[11px] text-[#64748B] mt-0.5 leading-snug">${escapeHtml(desc)}</p>
+            </div>
+            <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#DBEAFE] text-[#1D4ED8] shrink-0">${items.length} items</span>
+          </div>
+          <div class="border-t border-[#E2E8F0] pt-2">
+            <span class="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] block mb-1.5">Available Components</span>
+            <div class="grid grid-cols-2 gap-1.5">
+              ${previewItems.map(it => `
+                <div class="flex items-center gap-1.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2 py-1">
+                  <span class="w-5 h-5 rounded bg-[#FFFFFF] border border-[#E2E8F0] flex items-center justify-center text-[#3B82F6] shrink-0 [&>svg]:w-3.5 [&>svg]:h-3.5">${it.icon}</span>
+                  <span class="text-[11px] text-[#334155] truncate">${escapeHtml(it.name)}</span>
+                </div>
+              `).join('')}
+            </div>
+            ${extraCount > 0 ? `<p class="text-[10px] text-[#64748B] mt-1.5">+${extraCount} more component${extraCount === 1 ? '' : 's'}</p>` : ''}
+          </div>
+        </div>
+      `);
+    }
+
+    function showComponentHoverDetails(anchorEl, item) {
+      const catDesc = CATEGORY_DESCRIPTIONS[item.category] || 'Customizable 3D studio component.';
+      const partCount = item.parts ? item.parts.length : 1;
+      showHoverPopover(anchorEl, `
+        <div class="space-y-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center text-[#3B82F6] shrink-0">
+              ${item.icon}
+            </div>
+            <div class="min-w-0">
+              <h4 class="text-xs font-semibold text-[#334155] truncate">${escapeHtml(item.name)}</h4>
+              <p class="text-[10px] text-[#64748B] truncate">${escapeHtml(item.category)}${item.subcategory ? ' • ' + escapeHtml(item.subcategory) : ''}</p>
+            </div>
+          </div>
+          <p class="text-[11px] text-[#64748B] leading-snug">
+            Editable 3D ${escapeHtml(item.name.toLowerCase())} (${partCount} mesh part${partCount === 1 ? '' : 's'}). ${escapeHtml(catDesc)}
+          </p>
+          <div class="flex items-center justify-between pt-1 border-t border-[#E2E8F0] text-[10px] text-[#64748B]">
+            <span>Drag onto canvas or click to add</span>
+            <span class="inline-block w-3 h-3 rounded-sm border border-[#CBD5E1]" style="background:${item.defaultColor}"></span>
+          </div>
+        </div>
+      `);
+    }
+
+    componentsContainer.addEventListener('scroll', () => hideHoverPopover(true));
+
+    function toggleFavorite(type) {
+      if (state.favorites.includes(type)) {
+        state.favorites = state.favorites.filter(t => t !== type);
+      } else {
+        state.favorites.unshift(type);
+      }
+      localStorage.setItem(FAVORITES_KEY, JSON.stringify(state.favorites));
+      renderComponentsLibrary(searchInput.value);
+    }
+
+    function recordRecent(type) {
+      state.recent = [type, ...state.recent.filter(t => t !== type)].slice(0, 6);
+      localStorage.setItem(RECENT_KEY, JSON.stringify(state.recent));
+      renderComponentsLibrary(searchInput.value);
+    }
+
+    function renderComponentCard(item) {
+      const isFav = state.favorites.includes(item.type);
+      return `
+        <div
+          draggable="true"
+          data-component-type="${item.type}"
+          title="${escapeHtml(item.name)} (${escapeHtml(item.subcategory || item.category)}) — Drag or click to add"
+          class="component-card relative group bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] hover:border-[#60A5FA] rounded-xl p-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing transition duration-150 shadow-sm"
+        >
+          <button
+            type="button"
+            data-fav-type="${item.type}"
+            title="${isFav ? 'Remove from Favorites' : 'Add to Favorites'}"
+            class="fav-btn absolute top-1.5 right-1.5 p-0.5 rounded transition ${isFav ? 'text-amber-400 opacity-100' : 'text-[#CBD5E1] opacity-0 group-hover:opacity-100 hover:text-amber-400'}"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>
+          <div class="w-9 h-9 rounded-lg bg-[#FFFFFF] border border-[#E2E8F0] flex items-center justify-center text-[#334155] group-hover:text-[#3B82F6] group-hover:scale-105 transition">
+            ${item.icon}
+          </div>
+          <span class="text-[11px] font-medium text-[#334155] group-hover:text-[#1E293B] text-center leading-tight line-clamp-1">${escapeHtml(item.name)}</span>
+          <span class="text-[9px] text-[#64748B] truncate max-w-full">${escapeHtml(item.subcategory || '')}</span>
+        </div>
+      `;
+    }
+
+    function renderComponentsLibrary(filterText = '') {
+      const query = filterText.trim().toLowerCase();
+      const filtered = COMPONENT_CATALOG.filter(item =>
+        item.name.toLowerCase().includes(query) ||
+        item.category.toLowerCase().includes(query) ||
+        (item.subcategory && item.subcategory.toLowerCase().includes(query))
+      );
+
+      if (filtered.length === 0) {
+        componentsContainer.innerHTML = `
+          <div class="text-center py-8 px-3">
+            <p class="text-xs font-medium text-[#64748B]">No components match "${escapeHtml(filterText)}"</p>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '';
+
+      // Favorites & Recently Used sections (shown when not filtering)
+      if (!query) {
+        const favItems = state.favorites.map(t => COMPONENT_CATALOG.find(c => c.type === t)).filter(Boolean);
+        if (favItems.length > 0) {
+          html += `
+            <div class="space-y-1.5 pb-2 border-b border-[#E2E8F0]">
+              <div class="flex items-center justify-between px-0.5">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-600 flex items-center gap-1">★ Favorites</span>
+                <span class="text-[10px] text-[#64748B]">${favItems.length}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">${favItems.map(renderComponentCard).join('')}</div>
+            </div>
+          `;
+        }
+
+        const recentItems = state.recent.map(t => COMPONENT_CATALOG.find(c => c.type === t)).filter(Boolean);
+        if (recentItems.length > 0) {
+          html += `
+            <div class="space-y-1.5 pb-2 border-b border-[#E2E8F0]">
+              <div class="flex items-center justify-between px-0.5">
+                <span class="text-[11px] font-semibold uppercase tracking-wider text-[#3B82F6]">Recently Used</span>
+                <span class="text-[10px] text-[#64748B]">${recentItems.length}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2">${recentItems.map(renderComponentCard).join('')}</div>
+            </div>
+          `;
+        }
+      }
+
+      // Group by category
+      const groups = {};
+      for (const item of filtered) {
+        if (!groups[item.category]) groups[item.category] = [];
+        groups[item.category].push(item);
+      }
+
+      html += Object.entries(groups).map(([category, items]) => {
+        const isExpanded = Boolean(query) || state.expandedCategories.has(category);
+        return `
+          <div class="border border-[#E2E8F0] rounded-xl overflow-hidden bg-[#FFFFFF]">
+            <button
+              type="button"
+              data-cat-toggle="${escapeHtml(category)}"
+              class="w-full px-2.5 py-2 flex items-center justify-between bg-[#F8FAFC] hover:bg-[#EFF6FF] transition text-left"
+            >
+              <div class="flex items-center gap-1.5 min-w-0">
+                <svg class="w-3.5 h-3.5 text-[#64748B] shrink-0 transition-transform ${isExpanded ? 'rotate-90' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                <span class="text-[11px] font-semibold text-[#334155] truncate">${escapeHtml(category)}</span>
+              </div>
+              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#FFFFFF] border border-[#E2E8F0] text-[#64748B] shrink-0">${items.length}</span>
+            </button>
+            ${isExpanded ? `<div class="p-2 grid grid-cols-2 gap-2 border-t border-[#E2E8F0]">${items.map(renderComponentCard).join('')}</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      componentsContainer.innerHTML = html;
+
+      // Category accordion toggles & hover details
+      componentsContainer.querySelectorAll('[data-cat-toggle]').forEach(btn => {
+        const cat = btn.dataset.catToggle;
+        btn.addEventListener('click', () => {
+          hideHoverPopover(true);
+          if (state.expandedCategories.has(cat)) state.expandedCategories.delete(cat);
+          else state.expandedCategories.add(cat);
+          renderComponentsLibrary(searchInput.value);
+        });
+        btn.addEventListener('mouseenter', () => {
+          if (groups[cat]) showCategoryHoverDetails(btn, cat, groups[cat]);
+        });
+        btn.addEventListener('mouseleave', () => hideHoverPopover(false));
+      });
+
+      // Favorite star buttons
+      componentsContainer.querySelectorAll('.fav-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleFavorite(btn.dataset.favType);
+        });
+      });
+
+      // Attach drag, click & hover details handlers
+      componentsContainer.querySelectorAll('.component-card').forEach(card => {
+        const type = card.dataset.componentType;
+        const item = getCatalogItem(type);
+        card.addEventListener('mouseenter', () => showComponentHoverDetails(card, item));
+        card.addEventListener('mouseleave', () => hideHoverPopover(false));
+        card.addEventListener('dragstart', (e) => {
+          hideHoverPopover(true);
+          e.dataTransfer.setData('text/plain', type);
+          e.dataTransfer.effectAllowed = 'copy';
+        });
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('.fav-btn')) return;
+          const offset = (state.objects.length % 5) * 0.35;
+          const obj = createSceneObject({
+            type,
+            position: { x: offset, y: 0, z: offset }
+          });
+          // Re-seat on y=0 if single mesh
+          if (obj.isMesh && obj.userData.baseSize) {
+            obj.position.y = obj.userData.baseSize.h / 2;
+          }
+          recordRecent(type);
+          showToast(`Added ${obj.name} to scene`, 'success');
+        });
+      });
+    }
+
+    document.getElementById('btn-expand-all').addEventListener('click', () => {
+      COMPONENT_CATALOG.forEach(c => state.expandedCategories.add(c.category));
+      renderComponentsLibrary(searchInput.value);
+    });
+    document.getElementById('btn-collapse-all').addEventListener('click', () => {
+      state.expandedCategories.clear();
+      renderComponentsLibrary(searchInput.value);
+    });
+
+    searchInput.addEventListener('input', (e) => {
+      const val = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', !val);
+      renderComponentsLibrary(val);
+    });
+
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      renderComponentsLibrary('');
+    });
+
+    // Canvas Drag & Drop onto Ground Plane (y = 0)
+    const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+
+    viewportWrapper.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+      dropOverlay.classList.remove('hidden');
+      viewportWrapper.classList.add('canvas-drop-active');
+    });
+
+    viewportWrapper.addEventListener('dragleave', (e) => {
+      if (!viewportWrapper.contains(e.relatedTarget)) {
+        dropOverlay.classList.add('hidden');
+        viewportWrapper.classList.remove('canvas-drop-active');
+      }
+    });
+
+    viewportWrapper.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropOverlay.classList.add('hidden');
+      viewportWrapper.classList.remove('canvas-drop-active');
+
+      const type = e.dataTransfer.getData('text/plain');
+      if (!type || !COMPONENT_CATALOG.some(c => c.type === type)) return;
+
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      raycaster.setFromCamera(pointer, camera);
+      const dropPoint = new THREE.Vector3();
+      const hit = raycaster.ray.intersectPlane(groundPlane, dropPoint);
+
+      const posX = hit ? Math.max(-12, Math.min(12, dropPoint.x)) : 0;
+      const posZ = hit ? Math.max(-12, Math.min(12, dropPoint.z)) : 0;
+
+      const obj = createSceneObject({
+        type,
+        position: {
+          x: state.snapEnabled ? Math.round(posX * 2) / 2 : Number(posX.toFixed(2)),
+          y: 0,
+          z: state.snapEnabled ? Math.round(posZ * 2) / 2 : Number(posZ.toFixed(2))
+        }
+      });
+      if (obj.isMesh && obj.userData.baseSize) {
+        obj.position.y = obj.userData.baseSize.h / 2;
+      }
+      recordRecent(type);
+      showToast(`Dropped ${obj.name} onto workspace`, 'success');
+    });
+
+    // Scene Hierarchy List (supports Shift+Click multi-select)
+    function renderSceneHierarchy() {
+      const list = document.getElementById('scene-hierarchy-list');
+      const countBadge = document.getElementById('scene-object-count');
+      countBadge.textContent = state.objects.length;
+
+      if (state.objects.length === 0) {
+        list.innerHTML = `<div class="text-[11px] text-[#64748B] text-center py-6">Scene is empty</div>`;
+        return;
+      }
+
+      list.innerHTML = state.objects.map(obj => {
+        const isSelected = state.selectedObjects.includes(obj);
+        const mat = getPrimaryMaterial(obj);
+        const colorHex = mat ? '#' + mat.color.getHexString() : '#3b82f6';
+        const typeLabel = obj.userData.type === 'group' ? `group (${obj.children.length})` : obj.userData.type.replace(/_/g, ' ');
+        return `
+          <button
+            data-obj-id="${obj.userData.id}"
+            title="Click to select, Shift+Click to multi-select"
+            class="hierarchy-item w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left text-xs transition ${
+              isSelected
+                ? 'bg-[#DBEAFE] text-[#1D4ED8] border border-[#60A5FA]'
+                : 'text-[#334155] hover:bg-[#EFF6FF] border border-transparent'
+            }"
+          >
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="w-2.5 h-2.5 rounded-sm shrink-0 border border-[#CBD5E1]" style="background:${colorHex}"></span>
+              <span class="truncate font-medium">${escapeHtml(obj.name)}</span>
+            </div>
+            <span class="text-[10px] text-[#64748B] capitalize ml-2 shrink-0">${escapeHtml(typeLabel)}</span>
+          </button>
+        `;
+      }).join('');
+
+      list.querySelectorAll('.hierarchy-item').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          const target = state.objects.find(o => o.userData.id === btn.dataset.objId);
+          if (target) selectObject(target, { additive: e.shiftKey });
+        });
+      });
+    }
+
+    // =========================================================================
+    // 7. RIGHT SIDEBAR: REAL-TIME PROPERTIES & SETTINGS
+    // =========================================================================
+    const propEmpty = document.getElementById('properties-empty');
+    const propForm = document.getElementById('properties-form');
+    const selectedTypeBadge = document.getElementById('selected-type-badge');
+
+    const elName = document.getElementById('prop-name');
+    const elPosX = document.getElementById('prop-pos-x');
+    const elPosY = document.getElementById('prop-pos-y');
+    const elPosZ = document.getElementById('prop-pos-z');
+    const elRotX = document.getElementById('prop-rot-x');
+    const elRotY = document.getElementById('prop-rot-y');
+    const elRotZ = document.getElementById('prop-rot-z');
+    const elDimW = document.getElementById('prop-dim-w');
+    const elDimH = document.getElementById('prop-dim-h');
+    const elDimD = document.getElementById('prop-dim-d');
+    const elScaleUniform = document.getElementById('prop-scale-uniform');
+    const elScaleX = document.getElementById('prop-scale-x');
+    const elScaleY = document.getElementById('prop-scale-y');
+    const elScaleZ = document.getElementById('prop-scale-z');
+    const elColor = document.getElementById('prop-color');
+    const elColorHex = document.getElementById('prop-color-hex');
+    const elMaterialType = document.getElementById('prop-material-type');
+    const elRoughness = document.getElementById('prop-roughness');
+    const elRoughnessVal = document.getElementById('prop-roughness-val');
+    const elMetalness = document.getElementById('prop-metalness');
+    const elMetalnessVal = document.getElementById('prop-metalness-val');
+    const elOpacity = document.getElementById('prop-opacity');
+    const elOpacityVal = document.getElementById('prop-opacity-val');
+    const elWireframe = document.getElementById('prop-wireframe');
+
+    function syncPropertiesPanel() {
+      const obj = state.selectedObject;
+      if (!obj) {
+        propEmpty.classList.remove('hidden');
+        propForm.classList.add('hidden');
+        selectedTypeBadge.classList.add('hidden');
+        return;
+      }
+
+      propEmpty.classList.add('hidden');
+      propForm.classList.remove('hidden');
+      selectedTypeBadge.classList.remove('hidden');
+      selectedTypeBadge.textContent = obj.userData.type.toUpperCase();
+
+      const base = obj.userData.baseSize || { w: 1, h: 1, d: 1 };
+
+      elName.value = obj.name;
+      elPosX.value = obj.position.x.toFixed(2);
+      elPosY.value = obj.position.y.toFixed(2);
+      elPosZ.value = obj.position.z.toFixed(2);
+
+      elRotX.value = Math.round(THREE.MathUtils.radToDeg(obj.rotation.x));
+      elRotY.value = Math.round(THREE.MathUtils.radToDeg(obj.rotation.y));
+      elRotZ.value = Math.round(THREE.MathUtils.radToDeg(obj.rotation.z));
+
+      elDimW.value = (base.w * obj.scale.x).toFixed(2);
+      elDimH.value = (base.h * obj.scale.y).toFixed(2);
+      elDimD.value = (base.d * obj.scale.z).toFixed(2);
+
+      elScaleX.value = obj.scale.x.toFixed(2);
+      elScaleY.value = obj.scale.y.toFixed(2);
+      elScaleZ.value = obj.scale.z.toFixed(2);
+
+      const mat = getPrimaryMaterial(obj);
+      const hex = mat ? '#' + mat.color.getHexString() : '#3b82f6';
+      elColor.value = hex;
+      elColorHex.value = hex.toUpperCase();
+
+      elMaterialType.value = obj.userData.materialPreset || 'standard';
+      elRoughness.value = mat ? mat.roughness : 0.4;
+      elRoughnessVal.textContent = Number(elRoughness.value).toFixed(2);
+      elMetalness.value = mat ? mat.metalness : 0.15;
+      elMetalnessVal.textContent = Number(elMetalness.value).toFixed(2);
+      elOpacity.value = mat ? mat.opacity : 1;
+      elOpacityVal.textContent = `${Math.round(Number(elOpacity.value) * 100)}%`;
+      elWireframe.checked = mat ? mat.wireframe : false;
+    }
+
+    // Property Event Listeners
+    elName.addEventListener('input', () => {
+      if (!state.selectedObject) return;
+      state.selectedObject.name = elName.value || 'Unnamed Object';
+      renderSceneHierarchy();
+      markUnsaved();
+    });
+    elName.addEventListener('change', () => pushHistory());
+
+    function bindNumericProperty(inputEl, applyFn) {
+      inputEl.addEventListener('input', () => {
+        if (!state.selectedObject) return;
+        const val = parseFloat(inputEl.value);
+        if (Number.isNaN(val)) return;
+        applyFn(state.selectedObject, val);
+        updateSelectionBox();
+        markUnsaved();
+      });
+      inputEl.addEventListener('change', () => {
+        syncPropertiesPanel();
+        pushHistory();
+      });
+    }
+
+    bindNumericProperty(elPosX, (o, v) => { o.position.x = v; });
+    bindNumericProperty(elPosY, (o, v) => { o.position.y = v; });
+    bindNumericProperty(elPosZ, (o, v) => { o.position.z = v; });
+
+    bindNumericProperty(elRotX, (o, v) => { o.rotation.x = THREE.MathUtils.degToRad(v); });
+    bindNumericProperty(elRotY, (o, v) => { o.rotation.y = THREE.MathUtils.degToRad(v); });
+    bindNumericProperty(elRotZ, (o, v) => { o.rotation.z = THREE.MathUtils.degToRad(v); });
+
+    // Dimensions -> adjust scale
+    function bindDimensionInput(inputEl, axis, baseKey) {
+      inputEl.addEventListener('input', () => {
+        const obj = state.selectedObject;
+        if (!obj) return;
+        const val = parseFloat(inputEl.value);
+        if (Number.isNaN(val) || val <= 0.01) return;
+        const base = obj.userData.baseSize[baseKey] || 1;
+        obj.scale[axis] = Math.max(0.05, val / base);
+        elScaleX.value = obj.scale.x.toFixed(2);
+        elScaleY.value = obj.scale.y.toFixed(2);
+        elScaleZ.value = obj.scale.z.toFixed(2);
+        updateSelectionBox();
+        markUnsaved();
+      });
+      inputEl.addEventListener('change', () => {
+        syncPropertiesPanel();
+        pushHistory();
+      });
+    }
+    bindDimensionInput(elDimW, 'x', 'w');
+    bindDimensionInput(elDimH, 'y', 'h');
+    bindDimensionInput(elDimD, 'z', 'd');
+
+    // Scale inputs
+    function bindScaleInput(inputEl, axis) {
+      inputEl.addEventListener('input', () => {
+        const obj = state.selectedObject;
+        if (!obj) return;
+        const val = parseFloat(inputEl.value);
+        if (Number.isNaN(val) || val < 0.05) return;
+        if (elScaleUniform.checked) {
+          obj.scale.set(val, val, val);
+          elScaleX.value = val.toFixed(2);
+          elScaleY.value = val.toFixed(2);
+          elScaleZ.value = val.toFixed(2);
+        } else {
+          obj.scale[axis] = val;
+        }
+        const base = obj.userData.baseSize;
+        elDimW.value = (base.w * obj.scale.x).toFixed(2);
+        elDimH.value = (base.h * obj.scale.y).toFixed(2);
+        elDimD.value = (base.d * obj.scale.z).toFixed(2);
+        updateSelectionBox();
+        markUnsaved();
+      });
+      inputEl.addEventListener('change', () => {
+        syncPropertiesPanel();
+        pushHistory();
+      });
+    }
+    bindScaleInput(elScaleX, 'x');
+    bindScaleInput(elScaleY, 'y');
+    bindScaleInput(elScaleZ, 'z');
+
+    // Color Picker & Swatches
+    function applyColor(hex, record = false) {
+      if (!state.selectedObject) return;
+      const includeAccent = state.selectedObject.userData.type === 'group';
+      applyToObjectMaterials(state.selectedObject, (mat, isAccent) => {
+        if (!isAccent || includeAccent) mat.color.set(hex);
+      });
+      elColor.value = hex;
+      elColorHex.value = hex.toUpperCase();
+      renderSceneHierarchy();
+      markUnsaved();
+      if (record) pushHistory();
+    }
+
+    elColor.addEventListener('input', (e) => applyColor(e.target.value, false));
+    elColor.addEventListener('change', () => pushHistory());
+
+    elColorHex.addEventListener('input', (e) => {
+      const val = e.target.value.trim();
+      if (/^#[0-9A-Fa-f]{6}$/.test(val)) {
+        applyColor(val, false);
+      }
+    });
+    elColorHex.addEventListener('change', () => pushHistory());
+
+    document.querySelectorAll('[data-swatch]').forEach(btn => {
+      btn.addEventListener('click', () => applyColor(btn.dataset.swatch, true));
+    });
+
+    // Material Presets
+    elMaterialType.addEventListener('change', () => {
+      const obj = state.selectedObject;
+      if (!obj) return;
+      const preset = elMaterialType.value;
+      obj.userData.materialPreset = preset;
+      let r = 0.4, m = 0.15;
+      if (preset === 'matte') { r = 0.92; m = 0.0; }
+      else if (preset === 'glossy') { r = 0.08; m = 0.05; }
+      else if (preset === 'metallic') { r = 0.25; m = 0.9; }
+      applyToObjectMaterials(obj, (mat) => {
+        mat.roughness = r;
+        mat.metalness = m;
+      });
+      syncPropertiesPanel();
+      pushHistory();
+      markUnsaved();
+    });
+
+    elRoughness.addEventListener('input', () => {
+      if (!state.selectedObject) return;
+      const v = parseFloat(elRoughness.value);
+      applyToObjectMaterials(state.selectedObject, (mat) => { mat.roughness = v; });
+      elRoughnessVal.textContent = v.toFixed(2);
+      markUnsaved();
+    });
+    elRoughness.addEventListener('change', () => pushHistory());
+
+    elMetalness.addEventListener('input', () => {
+      if (!state.selectedObject) return;
+      const v = parseFloat(elMetalness.value);
+      applyToObjectMaterials(state.selectedObject, (mat) => { mat.metalness = v; });
+      elMetalnessVal.textContent = v.toFixed(2);
+      markUnsaved();
+    });
+    elMetalness.addEventListener('change', () => pushHistory());
+
+    elOpacity.addEventListener('input', () => {
+      if (!state.selectedObject) return;
+      const v = parseFloat(elOpacity.value);
+      applyToObjectMaterials(state.selectedObject, (mat) => {
+        mat.opacity = v;
+        mat.transparent = v < 1;
+        mat.needsUpdate = true;
+      });
+      elOpacityVal.textContent = `${Math.round(v * 100)}%`;
+      markUnsaved();
+    });
+    elOpacity.addEventListener('change', () => pushHistory());
+
+    elWireframe.addEventListener('change', () => {
+      if (!state.selectedObject) return;
+      applyToObjectMaterials(state.selectedObject, (mat) => { mat.wireframe = elWireframe.checked; });
+      pushHistory();
+      markUnsaved();
+    });
+
+    // Reset Transform & Delete Object Buttons
+    document.getElementById('btn-reset-transform').addEventListener('click', () => {
+      const obj = state.selectedObject;
+      if (!obj) return;
+      const baseH = obj.userData.baseSize?.h || 1;
+      obj.position.set(0, baseH / 2, 0);
+      obj.rotation.set(0, 0, 0);
+      obj.scale.set(1, 1, 1);
+      updateSelectionBox();
+      syncPropertiesPanel();
+      pushHistory();
+      markUnsaved();
+      showToast('Object transformation reset', 'info');
+    });
+
+    document.getElementById('btn-prop-delete').addEventListener('click', deleteSelectedObject);
+
+    // =========================================================================
+    // 8. UNDO / REDO HISTORY SYSTEM
+    // =========================================================================
+    function captureSnapshot() {
+      return {
+        objects: state.objects.map(serializeObject),
+        selectedId: state.selectedObject ? state.selectedObject.userData.id : null
+      };
+    }
+
+    function pushHistory() {
+      if (state.isApplyingHistory) return;
+      const snap = JSON.stringify(captureSnapshot());
+      if (state.historyIndex >= 0 && state.history[state.historyIndex] === snap) {
+        return; // No actual change
+      }
+      state.history = state.history.slice(0, state.historyIndex + 1);
+      state.history.push(snap);
+      if (state.history.length > MAX_HISTORY) {
+        state.history.shift();
+      } else {
+        state.historyIndex++;
+      }
+      updateToolbarButtonStates();
+    }
+
+    function applySnapshot(snapshotStr) {
+      const snap = JSON.parse(snapshotStr);
+      state.isApplyingHistory = true;
+      try {
+        clearSceneObjects({ recordHistory: false });
+        for (const objData of snap.objects) {
+          createSceneObject(objData, { selectAfter: false, recordHistory: false });
+        }
+        const toSelect = snap.selectedId
+          ? state.objects.find(o => o.userData.id === snap.selectedId)
+          : null;
+        selectObject(toSelect || null);
+      } finally {
+        state.isApplyingHistory = false;
+      }
+      updateToolbarButtonStates();
+    }
+
+    function undo() {
+      if (state.historyIndex <= 0) return;
+      state.historyIndex--;
+      applySnapshot(state.history[state.historyIndex]);
+      markUnsaved();
+      showToast('Undid last action', 'info');
+    }
+
+    function redo() {
+      if (state.historyIndex >= state.history.length - 1) return;
+      state.historyIndex++;
+      applySnapshot(state.history[state.historyIndex]);
+      markUnsaved();
+      showToast('Redid action', 'info');
+    }
+
+    // =========================================================================
+    // 9. COPY, PASTE, DUPLICATE, DELETE
+    // =========================================================================
+    function copySelectedObject() {
+      if (!state.selectedObject) return;
+      state.clipboard = serializeObject(state.selectedObject);
+      updateToolbarButtonStates();
+      showToast(`Copied "${state.selectedObject.name}"`, 'info');
+    }
+
+    function pasteObject() {
+      if (!state.clipboard) return;
+      const cloneData = JSON.parse(JSON.stringify(state.clipboard));
+      cloneData.id = generateId('obj');
+      cloneData.name = `${cloneData.name.replace(/\s*\(Copy\)$/i, '')} (Copy)`;
+      cloneData.position.x += 0.6;
+      cloneData.position.z += 0.6;
+      const created = createSceneObject(cloneData, { selectAfter: true, recordHistory: true });
+      // Update clipboard position slightly so repeated pastes cascade nicely
+      state.clipboard.position.x = created.position.x;
+      state.clipboard.position.z = created.position.z;
+      showToast(`Pasted "${created.name}"`, 'success');
+    }
+
+    function duplicateSelectedObject() {
+      if (!state.selectedObject) return;
+      const cloneData = serializeObject(state.selectedObject);
+      cloneData.id = generateId('obj');
+      cloneData.name = `${cloneData.name.replace(/\s*\(Copy\)$/i, '')} (Copy)`;
+      cloneData.position.x += 0.6;
+      cloneData.position.z += 0.6;
+      const created = createSceneObject(cloneData, { selectAfter: true, recordHistory: true });
+      showToast(`Duplicated "${created.name}"`, 'success');
+    }
+
+    function deleteSelectedObject() {
+      if (state.selectedObjects.length === 0) return;
+      const targets = [...state.selectedObjects];
+      const count = targets.length;
+      const firstName = targets[0].name;
+      state.isApplyingHistory = true;
+      for (const obj of targets) {
+        removeObjectFromScene(obj, { recordHistory: false });
+      }
+      state.isApplyingHistory = false;
+      pushHistory();
+      markUnsaved();
+      showToast(count > 1 ? `Deleted ${count} objects` : `Deleted "${firstName}"`, 'info');
+    }
+
+    function groupSelectedObjects() {
+      if (state.selectedObjects.length < 2) {
+        showToast('Shift+Click 2 or more objects to group them', 'info');
+        return;
+      }
+      const targets = [...state.selectedObjects];
+      const centroid = new THREE.Vector3();
+      targets.forEach(o => centroid.add(o.position));
+      centroid.divideScalar(targets.length);
+
+      const group = new THREE.Group();
+      state.objectCounters.group = (state.objectCounters.group || 0) + 1;
+      group.name = `Group ${state.objectCounters.group}`;
+      group.position.copy(centroid);
+      scene.add(group);
+
+      targets.forEach(obj => {
+        group.attach(obj);
+        state.objects = state.objects.filter(o => o !== obj);
+      });
+
+      const baseMetrics = computeLocalBaseSize(group);
+      group.userData = {
+        id: generateId('grp'),
+        type: 'group',
+        materialPreset: 'standard',
+        baseSize: { w: baseMetrics.w, h: baseMetrics.h, d: baseMetrics.d }
+      };
+
+      state.objects.push(group);
+      selectObject(group);
+      pushHistory();
+      markUnsaved();
+      showToast(`Grouped ${targets.length} objects into "${group.name}"`, 'success');
+    }
+
+    function ungroupSelectedObject() {
+      const grp = state.selectedObject;
+      if (!grp || grp.userData.type !== 'group') return;
+      const children = [...grp.children];
+      const ungrouped = [];
+      children.forEach(child => {
+        scene.attach(child);
+        if (!child.userData.id) child.userData.id = generateId('obj');
+        state.objects.push(child);
+        ungrouped.push(child);
+      });
+      scene.remove(grp);
+      state.objects = state.objects.filter(o => o !== grp);
+
+      state.selectedObjects = ungrouped;
+      state.selectedObject = ungrouped[ungrouped.length - 1] || null;
+      if (state.selectedObject) transformControls.attach(state.selectedObject);
+      else transformControls.detach();
+      updateSelectionBox();
+      syncPropertiesPanel();
+      renderSceneHierarchy();
+      updateToolbarButtonStates();
+      pushHistory();
+      markUnsaved();
+      showToast(`Ungrouped ${ungrouped.length} objects`, 'info');
+    }
+
+    function updateToolbarButtonStates() {
+      const hasSelection = Boolean(state.selectedObject);
+      const canGroup = state.selectedObjects.length >= 2;
+      const canUngroup = state.selectedObjects.length === 1 && state.selectedObject?.userData?.type === 'group';
+      document.getElementById('btn-copy').disabled = !hasSelection;
+      document.getElementById('btn-duplicate').disabled = !hasSelection;
+      document.getElementById('btn-delete').disabled = !hasSelection;
+      document.getElementById('btn-group').disabled = !canGroup;
+      document.getElementById('btn-ungroup').disabled = !canUngroup;
+      document.getElementById('btn-paste').disabled = !state.clipboard;
+      document.getElementById('btn-undo').disabled = state.historyIndex <= 0;
+      document.getElementById('btn-redo').disabled = state.historyIndex >= state.history.length - 1;
+    }
+
+    document.getElementById('btn-undo').addEventListener('click', undo);
+    document.getElementById('btn-redo').addEventListener('click', redo);
+    document.getElementById('btn-copy').addEventListener('click', copySelectedObject);
+    document.getElementById('btn-paste').addEventListener('click', pasteObject);
+    document.getElementById('btn-duplicate').addEventListener('click', duplicateSelectedObject);
+    document.getElementById('btn-group').addEventListener('click', groupSelectedObjects);
+    document.getElementById('btn-ungroup').addEventListener('click', ungroupSelectedObject);
+    document.getElementById('btn-delete').addEventListener('click', deleteSelectedObject);
+
+    // =========================================================================
+    // 10. MODEL MANAGEMENT (NEW, SAVE, LOAD, RENAME, EXPORT, IMPORT)
+    // =========================================================================
+    const projectNameInput = document.getElementById('project-name-input');
+    const saveStatusBadge = document.getElementById('save-status-badge');
+    const loadModal = document.getElementById('load-modal');
+    const savedProjectsList = document.getElementById('saved-projects-list');
+    const jsonFileInput = document.getElementById('json-file-input');
+
+    function markUnsaved() {
+      state.hasUnsavedChanges = true;
+      saveStatusBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> Unsaved`;
+      saveStatusBadge.className = 'text-[11px] text-amber-700 font-medium hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-500/15';
+    }
+
+    function markSaved() {
+      state.hasUnsavedChanges = false;
+      saveStatusBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-[#22C55E]"></span> Saved`;
+      saveStatusBadge.className = 'text-[11px] text-[#15803D] font-medium hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#22C55E]/10';
+    }
+
+    function getAllSavedProjects() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch {
+        return {};
+      }
+    }
+
+    function setAllSavedProjects(projectsMap) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(projectsMap));
+    }
+
+    function serializeCurrentProject() {
+      return {
+        id: state.projectId,
+        name: state.projectName,
+        updatedAt: new Date().toISOString(),
+        camera: {
+          position: { x: camera.position.x, y: camera.position.y, z: camera.position.z },
+          target: { x: orbitControls.target.x, y: orbitControls.target.y, z: orbitControls.target.z }
+        },
+        objects: state.objects.map(serializeObject)
+      };
+    }
+
+    function saveCurrentProject({ silent = false } = {}) {
+      const projects = getAllSavedProjects();
+      const projData = serializeCurrentProject();
+      projects[state.projectId] = projData;
+      setAllSavedProjects(projects);
+      localStorage.setItem(ACTIVE_PROJECT_KEY, state.projectId);
+      markSaved();
+      if (!silent) {
+        showToast(`Saved "${state.projectName}" to LocalStorage`, 'success');
+      }
+    }
+
+    function clearSceneObjects({ recordHistory = true } = {}) {
+      deselectObject();
+      for (const obj of state.objects) {
+        scene.remove(obj);
+        disposeObject3D(obj);
+      }
+      state.objects = [];
+      state.objectCounters = {};
+      renderSceneHierarchy();
+      if (recordHistory && !state.isApplyingHistory) {
+        pushHistory();
+      }
+    }
+
+    function loadProjectData(projData, { isImport = false } = {}) {
+      state.isApplyingHistory = true;
+      try {
+        clearSceneObjects({ recordHistory: false });
+        state.projectId = isImport ? generateId('proj') : (projData.id || generateId('proj'));
+        state.projectName = projData.name || 'Imported Model';
+        projectNameInput.value = state.projectName;
+
+        if (projData.camera) {
+          if (projData.camera.position) {
+            camera.position.set(projData.camera.position.x, projData.camera.position.y, projData.camera.position.z);
+          }
+          if (projData.camera.target) {
+            orbitControls.target.set(projData.camera.target.x, projData.camera.target.y, projData.camera.target.z);
+          }
+          orbitControls.update();
+        }
+
+        const objs = Array.isArray(projData.objects) ? projData.objects : [];
+        for (const objData of objs) {
+          createSceneObject(objData, { selectAfter: false, recordHistory: false });
+        }
+      } finally {
+        state.isApplyingHistory = false;
+      }
+
+      // Reset history for loaded project
+      state.history = [JSON.stringify(captureSnapshot())];
+      state.historyIndex = 0;
+      updateToolbarButtonStates();
+      localStorage.setItem(ACTIVE_PROJECT_KEY, state.projectId);
+      if (isImport) {
+        saveCurrentProject({ silent: true });
+      } else {
+        markSaved();
+      }
+    }
+
+    function createNewProject() {
+      const projects = getAllSavedProjects();
+      const count = Object.keys(projects).length + 1;
+      state.projectId = generateId('proj');
+      state.projectName = `Untitled Model ${count}`;
+      projectNameInput.value = state.projectName;
+
+      state.isApplyingHistory = true;
+      clearSceneObjects({ recordHistory: false });
+      state.isApplyingHistory = false;
+
+      camera.position.set(6.5, 5.5, 7.5);
+      orbitControls.target.set(0, 0, 0);
+      orbitControls.update();
+
+      state.history = [JSON.stringify(captureSnapshot())];
+      state.historyIndex = 0;
+      updateToolbarButtonStates();
+      saveCurrentProject({ silent: true });
+      showToast(`Created new project "${state.projectName}"`, 'success');
+    }
+
+    // Rename Project Inline
+    projectNameInput.addEventListener('input', () => {
+      state.projectName = projectNameInput.value.trim() || 'Untitled Model';
+      markUnsaved();
+    });
+    projectNameInput.addEventListener('change', () => {
+      projectNameInput.value = state.projectName;
+      saveCurrentProject({ silent: true });
+    });
+
+    // Load Modal Rendering
+    function openLoadModal() {
+      renderSavedProjectsList();
+      loadModal.classList.remove('hidden');
+    }
+    function closeLoadModal() {
+      loadModal.classList.add('hidden');
+    }
+
+    function renderSavedProjectsList() {
+      const projects = Object.values(getAllSavedProjects()).sort(
+        (a, b) => new Date(b.updatedAt) - new Date(a.updatedAt)
+      );
+
+      if (projects.length === 0) {
+        savedProjectsList.innerHTML = `
+          <div class="text-center py-10 text-[#64748B] text-xs">
+            No saved models found in LocalStorage yet. Click Save to store your current model.
+          </div>
+        `;
+        return;
+      }
+
+      savedProjectsList.innerHTML = projects.map(p => {
+        const isCurrent = p.id === state.projectId;
+        const dateStr = new Date(p.updatedAt).toLocaleString();
+        const objCount = Array.isArray(p.objects) ? p.objects.length : 0;
+        return `
+          <div class="${isCurrent ? 'bg-[#EFF6FF] border-[#60A5FA]' : 'bg-[#F8FAFC] border-[#E2E8F0]'} border rounded-xl p-3 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="text-sm font-medium text-[#334155] truncate">${escapeHtml(p.name)}</span>
+                ${isCurrent ? '<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#DBEAFE] text-[#1D4ED8]">Active</span>' : ''}
+              </div>
+              <div class="text-[11px] text-[#64748B] mt-0.5">
+                ${objCount} object${objCount === 1 ? '' : 's'} • Updated ${dateStr}
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button data-action="load" data-id="${p.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#3B82F6] hover:bg-[#2563EB] text-white transition">Load</button>
+              <button data-action="rename" data-id="${p.id}" title="Rename" class="px-2 py-1.5 rounded-lg text-xs font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition">Rename</button>
+              <button data-action="delete" data-id="${p.id}" title="Delete" class="px-2 py-1.5 rounded-lg text-xs font-medium bg-[#EF4444]/10 hover:bg-[#EF4444]/20 border border-[#EF4444]/25 text-[#EF4444] transition">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      savedProjectsList.querySelectorAll('button[data-action]').forEach(btn => {
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+        btn.addEventListener('click', () => {
+          const projectsMap = getAllSavedProjects();
+          const target = projectsMap[id];
+          if (!target) return;
+
+          if (action === 'load') {
+            loadProjectData(target);
+            closeLoadModal();
+            showToast(`Loaded "${target.name}"`, 'success');
+          } else if (action === 'rename') {
+            const nextName = prompt('Enter new model name:', target.name);
+            if (nextName && nextName.trim()) {
+              target.name = nextName.trim();
+              target.updatedAt = new Date().toISOString();
+              setAllSavedProjects(projectsMap);
+              if (id === state.projectId) {
+                state.projectName = target.name;
+                projectNameInput.value = target.name;
+              }
+              renderSavedProjectsList();
+              showToast(`Renamed model to "${target.name}"`, 'success');
+            }
+          } else if (action === 'delete') {
+            delete projectsMap[id];
+            setAllSavedProjects(projectsMap);
+            renderSavedProjectsList();
+            showToast(`Deleted "${target.name}"`, 'info');
+          }
+        });
+      });
+    }
+
+    // Export JSON
+    function exportModelAsJson() {
+      const data = serializeCurrentProject();
+      const jsonStr = JSON.stringify(data, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const safeName = (state.projectName || '3d-model').toLowerCase().replace(/[^a-z0-9-_]+/g, '-');
+      a.href = url;
+      a.download = `${safeName}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Exported "${safeName}.json"`, 'success');
+    }
+
+    // Import JSON
+    function triggerImportJson() {
+      jsonFileInput.value = '';
+      jsonFileInput.click();
+    }
+
+    jsonFileInput.addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!parsed || !Array.isArray(parsed.objects)) {
+            throw new Error('Invalid 3D Builder JSON format');
+          }
+          loadProjectData(parsed, { isImport: true });
+          closeLoadModal();
+          showToast(`Imported "${parsed.name || file.name}"`, 'success');
+        } catch (err) {
+          showToast(`Import failed: ${err.message}`, 'error');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Toolbar Project Buttons
+    document.getElementById('btn-new').addEventListener('click', createNewProject);
+    document.getElementById('btn-save').addEventListener('click', () => saveCurrentProject());
+    document.getElementById('btn-load').addEventListener('click', openLoadModal);
+    document.getElementById('close-load-modal').addEventListener('click', closeLoadModal);
+    document.getElementById('modal-new-project').addEventListener('click', () => {
+      createNewProject();
+      closeLoadModal();
+    });
+    document.getElementById('btn-export').addEventListener('click', exportModelAsJson);
+    document.getElementById('btn-import-json').addEventListener('click', triggerImportJson);
+    document.getElementById('modal-import-json').addEventListener('click', triggerImportJson);
+
+    loadModal.addEventListener('click', (e) => {
+      if (e.target === loadModal) closeLoadModal();
+    });
+
+    // =========================================================================
+    // 11. KEYBOARD SHORTCUTS
+    // =========================================================================
+    window.addEventListener('keydown', (e) => {
+      const tag = document.activeElement?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') {
+        if (e.key === 'Escape') document.activeElement.blur();
+        return;
+      }
+
+      const isCtrl = e.ctrlKey || e.metaKey;
+
+      if (isCtrl && e.key.toLowerCase() === 'c') {
+        e.preventDefault();
+        copySelectedObject();
+      } else if (isCtrl && e.key.toLowerCase() === 'v') {
+        e.preventDefault();
+        pasteObject();
+      } else if (isCtrl && e.key.toLowerCase() === 'd') {
+        e.preventDefault();
+        duplicateSelectedObject();
+      } else if (isCtrl && e.key.toLowerCase() === 'g' && !e.shiftKey) {
+        e.preventDefault();
+        groupSelectedObjects();
+      } else if (isCtrl && e.shiftKey && e.key.toLowerCase() === 'g') {
+        e.preventDefault();
+        ungroupSelectedObject();
+      } else if (isCtrl && e.key.toLowerCase() === 'z' && !e.shiftKey) {
+        e.preventDefault();
+        undo();
+      } else if ((isCtrl && e.key.toLowerCase() === 'y') || (isCtrl && e.shiftKey && e.key.toLowerCase() === 'z')) {
+        e.preventDefault();
+        redo();
+      } else if (isCtrl && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveCurrentProject();
+      } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        if (state.selectedObject) {
+          e.preventDefault();
+          deleteSelectedObject();
+        }
+      } else if (e.key.toLowerCase() === 'w') {
+        setTransformMode('translate');
+      } else if (e.key.toLowerCase() === 'e') {
+        setTransformMode('rotate');
+      } else if (e.key.toLowerCase() === 'r') {
+        setTransformMode('scale');
+      } else if (e.key === 'Escape') {
+        deselectObject();
+      }
+    });
+
+    // =========================================================================
+    // 12. UTILITIES & TOAST NOTIFICATIONS
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'border-[#22C55E]/40 bg-[#FFFFFF] text-[#334155]',
+        error: 'border-[#EF4444]/40 bg-[#FFFFFF] text-[#EF4444]',
+        info: 'border-[#E2E8F0] bg-[#FFFFFF] text-[#334155]'
+      };
+      const dotColors = {
+        success: 'bg-[#22C55E]',
+        error: 'bg-[#EF4444]',
+        info: 'bg-[#3B82F6]'
+      };
+
+      const toast = document.createElement('div');
+      toast.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl border shadow-lg text-xs font-medium ${colors[type] || colors.info}`;
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full shrink-0 ${dotColors[type] || dotColors.info}"></span>
+        <span>${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(6px)';
+        toast.style.transition = 'all 0.2s ease';
+        setTimeout(() => toast.remove(), 220);
+      }, 2800);
+    }
+
+    // =========================================================================
+    // 13. COLLAPSIBLE PANELS (INDEPENDENT TOGGLES) & INITIALIZATION
+    // =========================================================================
+    function initPanelToggles() {
+      const leftSidebar = document.getElementById('left-sidebar');
+      const leftRail = document.getElementById('left-collapsed-rail');
+      const leftContent = document.getElementById('left-expanded-content');
+      const btnCollapseLeft = document.getElementById('btn-collapse-left-panel');
+      const btnExpandLeft = document.getElementById('btn-expand-left-panel');
+
+      const scenePanel = document.getElementById('scene-objects-panel');
+      const sceneList = document.getElementById('scene-hierarchy-list');
+      const sceneArrow = document.getElementById('scene-objects-arrow');
+      const btnToggleScene = document.getElementById('btn-toggle-scene-objects');
+
+      const rightSidebar = document.getElementById('right-sidebar');
+      const rightRail = document.getElementById('right-collapsed-rail');
+      const rightContent = document.getElementById('right-expanded-content');
+      const btnCollapseRight = document.getElementById('btn-collapse-right-panel');
+      const btnExpandRight = document.getElementById('btn-expand-right-panel');
+
+      let leftCollapsed = false;
+      let sceneMinimized = false;
+      let rightCollapsed = false;
+
+      function syncViewportAfterTransition() {
+        resizeThreeViewport();
+        setTimeout(resizeThreeViewport, 220);
+      }
+
+      function setLeftCollapsed(collapsed) {
+        leftCollapsed = collapsed;
+        leftSidebar.classList.toggle('w-64', !collapsed);
+        leftSidebar.classList.toggle('lg:w-72', !collapsed);
+        leftSidebar.classList.toggle('w-10', collapsed);
+        leftRail.classList.toggle('hidden', !collapsed);
+        leftContent.classList.toggle('hidden', collapsed);
+        syncViewportAfterTransition();
+      }
+
+      function setSceneMinimized(minimized) {
+        sceneMinimized = minimized;
+        scenePanel.classList.toggle('h-48', !minimized);
+        scenePanel.classList.toggle('h-9', minimized);
+        sceneList.classList.toggle('hidden', minimized);
+        sceneArrow.classList.toggle('rotate-180', minimized);
+        btnToggleScene.title = minimized ? 'Maximize Panel' : 'Minimize Panel';
+      }
+
+      function setRightCollapsed(collapsed) {
+        rightCollapsed = collapsed;
+        rightSidebar.classList.toggle('w-72', !collapsed);
+        rightSidebar.classList.toggle('lg:w-80', !collapsed);
+        rightSidebar.classList.toggle('w-10', collapsed);
+        rightRail.classList.toggle('hidden', !collapsed);
+        rightContent.classList.toggle('hidden', collapsed);
+        syncViewportAfterTransition();
+      }
+
+      btnCollapseLeft.addEventListener('click', () => setLeftCollapsed(true));
+      btnExpandLeft.addEventListener('click', () => setLeftCollapsed(false));
+      btnToggleScene.addEventListener('click', () => setSceneMinimized(!sceneMinimized));
+      btnCollapseRight.addEventListener('click', () => setRightCollapsed(true));
+      btnExpandRight.addEventListener('click', () => setRightCollapsed(false));
+
+      leftSidebar.addEventListener('transitionend', resizeThreeViewport);
+      rightSidebar.addEventListener('transitionend', resizeThreeViewport);
+    }
+
+    function init() {
+      initPanelToggles();
+      renderComponentsLibrary();
+
+      // Restore last active project from LocalStorage or create a starter scene
+      const activeId = localStorage.getItem(ACTIVE_PROJECT_KEY);
+      const saved = getAllSavedProjects();
+      if (activeId && saved[activeId]) {
+        loadProjectData(saved[activeId]);
+      } else {
+        // Starter demo object so workspace looks alive on first visit
+        state.isApplyingHistory = true;
+        createSceneObject({
+          type: 'cube',
+          name: 'Starter Cube',
+          position: { x: 0, y: 0.5, z: 0 },
+          material: { color: '#3b82f6', preset: 'standard', roughness: 0.35, metalness: 0.15, opacity: 1 }
+        }, { selectAfter: true, recordHistory: false });
+        state.isApplyingHistory = false;
+        state.history = [JSON.stringify(captureSnapshot())];
+        state.historyIndex = 0;
+        saveCurrentProject({ silent: true });
+      }
+      updateToolbarButtonStates();
+    }
+
+    init();
+  </script>
+</body>
+</html>
