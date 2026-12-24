@@ -1,8 +1,10 @@
-import { ICONS } from './icons.js';
+(() => {
+  const App = (window.App3D = window.App3D || {});
+  const ICONS = App.ICONS;
 
-export const COMPONENT_CATALOG = [];
+  const COMPONENT_CATALOG = (App.COMPONENT_CATALOG = []);
 
-export const CATEGORY_DESCRIPTIONS = {
+  const CATEGORY_DESCRIPTIONS = (App.CATEGORY_DESCRIPTIONS = {
   'Basic Solids': 'Fundamental geometric primitives for blockouts, bases, and structural massing.',
   'Curved & Organic': 'Smooth radial and rounded primitives for organic forms, pillars, and rings.',
   'Surfaces & Architectural': 'Flat surface planes for floors, platforms, walls, and ground layouts.',
@@ -31,21 +33,25 @@ export const CATEGORY_DESCRIPTIONS = {
   'Food & Kitchen Objects': 'Tableware, coffee mugs, bottles, plates, and layered cakes.',
   'Jewelry & Accessories': 'Rings, wristwatches, pendant necklaces, and royal crowns.',
   'Science & Laboratory Equipment': 'Laboratory glassware, microscopes, test tube racks, and beakers.'
-};
+});
 
 /** Register a single component (or extend the catalog dynamically). */
-export function registerComponent(def) {
+function registerComponent(def) {
   COMPONENT_CATALOG.push(def);
 }
 
 /** Register multiple components under a shared category. */
-export function registerCategory(category, items) {
+function registerCategory(category, items) {
   items.forEach(item => registerComponent({ ...item, category }));
 }
 
-export function getCatalogItem(type) {
+function getCatalogItem(type) {
   return COMPONENT_CATALOG.find(c => c.type === type) || COMPONENT_CATALOG[0];
 }
+
+App.registerComponent = registerComponent;
+App.registerCategory = registerCategory;
+App.getCatalogItem = getCatalogItem;
 
 // --- Existing Basic Categories ---
 registerCategory('Basic Solids', [
@@ -1022,3 +1028,4 @@ registerCategory('Science & Laboratory Equipment', [
     ]
   }
 ]);
+})();

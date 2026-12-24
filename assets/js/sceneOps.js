@@ -1,67 +1,65 @@
-import { renderSceneHierarchy } from './hierarchy.js';
-import { buildObject3D, disposeObject3D } from './objectFactory.js';
-import { deselectObject, notifySelectionChange, selectObject, updateSelectionBox } from './selection.js';
-import { state, updateToolbarButtonStates } from './state.js';
-import { scene, transformControls } from './workspace.js';
+(() => {
+  const App = (window.App3D = window.App3D || {});
 
-let hooks = {
-  onHistoryRecord: null,
-  onMarkUnsaved: null
-};
+  let hooks = {
+    onHistoryRecord: null,
+    onMarkUnsaved: null
+  };
 
-export function registerSceneHooks(nextHooks) {
-  hooks = { ...hooks, ...nextHooks };
-}
+  App.registerSceneHooks = function registerSceneHooks(nextHooks) {
+    hooks = { ...hooks, ...nextHooks };
+  };
 
-export function createSceneObject(data, { selectAfter = true, recordHistory = true, attachToScene = true } = {}) {
-  const rootObj = buildObject3D(data);
+  App.createSceneObject = function createSceneObject(data, { selectAfter = true, recordHistory = true, attachToScene = true } = {}) {
+    const rootObj = App.buildObject3D(data);
 
-  if (attachToScene) {
-    scene.add(rootObj);
-    state.objects.push(rootObj);
-    renderSceneHierarchy();
-    if (selectAfter) {
-      selectObject(rootObj);
+    if (attachToScene) {
+      App.scene.add(rootObj);
+      App.state.objects.push(rootObj);
+      App.renderSceneHierarchy();
+      if (selectAfter) {
+        App.selectObject(rootObj);
+      }
+      if (recordHistory && !App.state.isApplyingHistory) {
+        hooks.onHistoryRecord?.();
+        hooks.onMarkUnsaved?.();
+      }
     }
-    if (recordHistory && !state.isApplyingHistory) {
+    return rootObj;
+  };
+
+  App.removeObjectFromScene = function removeObjectFromScene(obj, { recordHistory = true } = {}) {
+    if (!obj) return;
+    if (App.state.selectedObjects.includes(obj)) {
+      App.state.selectedObjects = App.state.selectedObjects.filter(o => o !== obj);
+      App.state.selectedObject = App.state.selectedObjects[App.state.selectedObjects.length - 1] || null;
+      if (App.state.selectedObject) App.transformControls.attach(App.state.selectedObject);
+      else App.transformControls.detach();
+      App.updateSelectionBox();
+      App.notifySelectionChange();
+    }
+    App.scene.remove(obj);
+    App.disposeObject3D(obj);
+    App.state.objects = App.state.objects.filter(o => o !== obj);
+    App.renderSceneHierarchy();
+    App.updateToolbarButtonStates();
+    if (recordHistory && !App.state.isApplyingHistory) {
       hooks.onHistoryRecord?.();
       hooks.onMarkUnsaved?.();
     }
-  }
-  return rootObj;
-}
+  };
 
-export function removeObjectFromScene(obj, { recordHistory = true } = {}) {
-  if (!obj) return;
-  if (state.selectedObjects.includes(obj)) {
-    state.selectedObjects = state.selectedObjects.filter(o => o !== obj);
-    state.selectedObject = state.selectedObjects[state.selectedObjects.length - 1] || null;
-    if (state.selectedObject) transformControls.attach(state.selectedObject);
-    else transformControls.detach();
-    updateSelectionBox();
-    notifySelectionChange();
-  }
-  scene.remove(obj);
-  disposeObject3D(obj);
-  state.objects = state.objects.filter(o => o !== obj);
-  renderSceneHierarchy();
-  updateToolbarButtonStates();
-  if (recordHistory && !state.isApplyingHistory) {
-    hooks.onHistoryRecord?.();
-    hooks.onMarkUnsaved?.();
-  }
-}
-
-export function clearSceneObjects({ recordHistory = true } = {}) {
-  deselectObject();
-  for (const obj of state.objects) {
-    scene.remove(obj);
-    disposeObject3D(obj);
-  }
-  state.objects = [];
-  state.objectCounters = {};
-  renderSceneHierarchy();
-  if (recordHistory && !state.isApplyingHistory) {
-    hooks.onHistoryRecord?.();
-  }
-}
+  App.clearSceneObjects = function clearSceneObjects({ recordHistory = true } = {}) {
+    App.deselectObject();
+    for (const obj of App.state.objects) {
+      App.scene.remove(obj);
+      App.disposeObject3D(obj);
+    }
+    App.state.objects = [];
+    App.state.objectCounters = {};
+    App.renderSceneHierarchy();
+    if (recordHistory && !App.state.isApplyingHistory) {
+      hooks.onHistoryRecord?.();
+    }
+  };
+})();

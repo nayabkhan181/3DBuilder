@@ -1,63 +1,60 @@
-import { MAX_HISTORY } from './constants.js';
-import { serializeObject } from './objectFactory.js';
-import { clearSceneObjects, createSceneObject } from './sceneOps.js';
-import { selectObject } from './selection.js';
-import { markUnsaved, state, updateToolbarButtonStates } from './state.js';
-import { showToast } from './utils.js';
+(() => {
+  const App = (window.App3D = window.App3D || {});
 
-export function captureSnapshot() {
-  return {
-    objects: state.objects.map(serializeObject),
-    selectedId: state.selectedObject ? state.selectedObject.userData.id : null
+  App.captureSnapshot = function captureSnapshot() {
+    return {
+      objects: App.state.objects.map(App.serializeObject),
+      selectedId: App.state.selectedObject ? App.state.selectedObject.userData.id : null
+    };
   };
-}
 
-export function pushHistory() {
-  if (state.isApplyingHistory) return;
-  const snap = JSON.stringify(captureSnapshot());
-  if (state.historyIndex >= 0 && state.history[state.historyIndex] === snap) {
-    return; // No actual change
-  }
-  state.history = state.history.slice(0, state.historyIndex + 1);
-  state.history.push(snap);
-  if (state.history.length > MAX_HISTORY) {
-    state.history.shift();
-  } else {
-    state.historyIndex++;
-  }
-  updateToolbarButtonStates();
-}
-
-export function applySnapshot(snapshotStr) {
-  const snap = JSON.parse(snapshotStr);
-  state.isApplyingHistory = true;
-  try {
-    clearSceneObjects({ recordHistory: false });
-    for (const objData of snap.objects) {
-      createSceneObject(objData, { selectAfter: false, recordHistory: false });
+  App.pushHistory = function pushHistory() {
+    if (App.state.isApplyingHistory) return;
+    const snap = JSON.stringify(App.captureSnapshot());
+    if (App.state.historyIndex >= 0 && App.state.history[App.state.historyIndex] === snap) {
+      return;
     }
-    const toSelect = snap.selectedId
-      ? state.objects.find(o => o.userData.id === snap.selectedId)
-      : null;
-    selectObject(toSelect || null);
-  } finally {
-    state.isApplyingHistory = false;
-  }
-  updateToolbarButtonStates();
-}
+    App.state.history = App.state.history.slice(0, App.state.historyIndex + 1);
+    App.state.history.push(snap);
+    if (App.state.history.length > App.MAX_HISTORY) {
+      App.state.history.shift();
+    } else {
+      App.state.historyIndex++;
+    }
+    App.updateToolbarButtonStates();
+  };
 
-export function undo() {
-  if (state.historyIndex <= 0) return;
-  state.historyIndex--;
-  applySnapshot(state.history[state.historyIndex]);
-  markUnsaved();
-  showToast('Undid last action', 'info');
-}
+  App.applySnapshot = function applySnapshot(snapshotStr) {
+    const snap = JSON.parse(snapshotStr);
+    App.state.isApplyingHistory = true;
+    try {
+      App.clearSceneObjects({ recordHistory: false });
+      for (const objData of snap.objects) {
+        App.createSceneObject(objData, { selectAfter: false, recordHistory: false });
+      }
+      const toSelect = snap.selectedId
+        ? App.state.objects.find(o => o.userData.id === snap.selectedId)
+        : null;
+      App.selectObject(toSelect || null);
+    } finally {
+      App.state.isApplyingHistory = false;
+    }
+    App.updateToolbarButtonStates();
+  };
 
-export function redo() {
-  if (state.historyIndex >= state.history.length - 1) return;
-  state.historyIndex++;
-  applySnapshot(state.history[state.historyIndex]);
-  markUnsaved();
-  showToast('Redid action', 'info');
-}
+  App.undo = function undo() {
+    if (App.state.historyIndex <= 0) return;
+    App.state.historyIndex--;
+    App.applySnapshot(App.state.history[App.state.historyIndex]);
+    App.markUnsaved();
+    App.showToast('Undid last action', 'info');
+  };
+
+  App.redo = function redo() {
+    if (App.state.historyIndex >= App.state.history.length - 1) return;
+    App.state.historyIndex++;
+    App.applySnapshot(App.state.history[App.state.historyIndex]);
+    App.markUnsaved();
+    App.showToast('Redid action', 'info');
+  };
+})();

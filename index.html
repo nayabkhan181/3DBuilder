@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,7 +9,9 @@
   <!-- Google Fonts: Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
 
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -28,7 +31,9 @@
       user-select: none;
     }
 
-    input, textarea, select {
+    input,
+    textarea,
+    select {
       user-select: text;
     }
 
@@ -37,13 +42,16 @@
       width: 6px;
       height: 6px;
     }
+
     ::-webkit-scrollbar-track {
       background: #F8FAFC;
     }
+
     ::-webkit-scrollbar-thumb {
       background: #CBD5E1;
       border-radius: 9999px;
     }
+
     ::-webkit-scrollbar-thumb:hover {
       background: #94A3B8;
     }
@@ -57,6 +65,7 @@
       border-radius: 9999px;
       outline: none;
     }
+
     input[type="range"]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
@@ -69,6 +78,7 @@
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
       transition: transform 0.12s ease, background-color 0.12s ease;
     }
+
     input[type="range"]::-webkit-slider-thumb:hover {
       transform: scale(1.15);
       background: #60A5FA;
@@ -82,9 +92,11 @@
       background: transparent;
       cursor: pointer;
     }
+
     input[type="color"]::-webkit-color-swatch-wrapper {
       padding: 0;
     }
+
     input[type="color"]::-webkit-color-swatch {
       border: 1px solid #E2E8F0;
       border-radius: 6px;
@@ -96,6 +108,7 @@
       -webkit-appearance: none;
       margin: 0;
     }
+
     input[type="number"] {
       -moz-appearance: textfield;
     }
@@ -111,11 +124,13 @@
         opacity: 0;
         transform: translateY(10px) scale(0.96);
       }
+
       to {
         opacity: 1;
         transform: translateY(0) scale(1);
       }
     }
+
     .toast-enter {
       animation: toastIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
@@ -131,17 +146,21 @@
     }
   </script>
 </head>
+
 <body class="h-screen w-screen flex flex-col bg-[#F8FAFC] text-[#334155] antialiased">
 
   <!-- ==================== TOP TOOLBAR ==================== -->
-  <header class="w-full h-14 shrink-0 bg-[#FFFFFF] border-b border-[#E2E8F0] px-4 flex items-center gap-3 z-30 shadow-sm overflow-x-auto">
+  <header
+    class="w-full h-14 shrink-0 bg-[#FFFFFF] border-b border-[#E2E8F0] px-4 flex items-center gap-3 z-30 shadow-sm overflow-x-auto">
     <!-- 1. Logo and Website Name -->
     <div class="flex items-center gap-2.5 shrink-0">
       <div class="w-8 h-8 rounded-lg bg-[#3B82F6] flex items-center justify-center shadow-sm shrink-0">
-        <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/>
-          <polyline points="3.27 6.96 12 12.01 20.73 6.96"/>
-          <line x1="12" y1="22.08" x2="12" y2="12"/>
+        <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path
+            d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+          <line x1="12" y1="22.08" x2="12" y2="12" />
         </svg>
       </div>
       <span class="font-bold text-sm tracking-tight text-[#334155] whitespace-nowrap">3D Builder</span>
@@ -151,14 +170,10 @@
 
     <!-- 2. Model Name Input & 3. Saved Status -->
     <div class="flex items-center gap-2.5 shrink-0">
-      <input
-        id="project-name-input"
-        type="text"
-        value="Untitled Model"
-        title="Click to rename current model"
-        class="w-44 sm:w-48 bg-[#F8FAFC] hover:bg-[#EFF6FF] focus:bg-[#FFFFFF] border border-[#E2E8F0] focus:border-[#3B82F6] rounded-lg px-3 py-1.5 text-xs font-medium text-[#334155] outline-none transition"
-      />
-      <span id="save-status-badge" class="shrink-0 whitespace-nowrap text-[11px] text-[#15803D] font-medium inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#22C55E]/10 border border-[#22C55E]/20">
+      <input id="project-name-input" type="text" value="Untitled Model" title="Click to rename current model"
+        class="w-44 sm:w-48 bg-[#F8FAFC] hover:bg-[#EFF6FF] focus:bg-[#FFFFFF] border border-[#E2E8F0] focus:border-[#3B82F6] rounded-lg px-3 py-1.5 text-xs font-medium text-[#334155] outline-none transition" />
+      <span id="save-status-badge"
+        class="shrink-0 whitespace-nowrap text-[11px] text-[#15803D] font-medium inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#22C55E]/10 border border-[#22C55E]/20">
         <span class="w-1.5 h-1.5 rounded-full bg-[#22C55E]"></span>
         Saved
       </span>
@@ -168,16 +183,33 @@
 
     <!-- 4–6. New, Save, Load -->
     <div class="flex items-center gap-2 shrink-0">
-      <button id="btn-new" title="New Project" class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition">
-        <svg class="w-4 h-4 text-[#3B82F6] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+      <button id="btn-new" title="New Project"
+        class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition">
+        <svg class="w-4 h-4 text-[#3B82F6] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <polyline points="14 2 14 8 20 8" />
+          <line x1="12" y1="18" x2="12" y2="12" />
+          <line x1="9" y1="15" x2="15" y2="15" />
+        </svg>
         <span>New Project</span>
       </button>
-      <button id="btn-save" title="Save Project to LocalStorage (Ctrl+S)" class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition">
-        <svg class="w-4 h-4 text-[#22C55E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+      <button id="btn-save" title="Save Project to LocalStorage (Ctrl+S)"
+        class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition">
+        <svg class="w-4 h-4 text-[#22C55E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+          <polyline points="17 21 17 13 7 13 7 21" />
+          <polyline points="7 3 7 8 15 8" />
+        </svg>
         <span>Save Project</span>
       </button>
-      <button id="btn-load" title="Load / Manage Saved Projects" class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition">
-        <svg class="w-4 h-4 text-amber-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      <button id="btn-load" title="Load / Manage Saved Projects"
+        class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition">
+        <svg class="w-4 h-4 text-amber-500 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+        </svg>
         <span>Load Project</span>
       </button>
     </div>
@@ -186,16 +218,31 @@
 
     <!-- 7–9. Undo, Redo, Delete -->
     <div class="flex items-center gap-2 shrink-0">
-      <button id="btn-undo" title="Undo (Ctrl+Z)" disabled class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
-        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+      <button id="btn-undo" title="Undo (Ctrl+Z)" disabled
+        class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 7v6h6" />
+          <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+        </svg>
         <span>Undo</span>
       </button>
-      <button id="btn-redo" title="Redo (Ctrl+Y)" disabled class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
-        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+      <button id="btn-redo" title="Redo (Ctrl+Y)" disabled
+        class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 7v6h-6" />
+          <path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7" />
+        </svg>
         <span>Redo</span>
       </button>
-      <button id="btn-delete" title="Delete Selected Object (Del)" disabled class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EF4444]/10 border border-[#EF4444]/25 text-[#EF4444] disabled:opacity-40 disabled:pointer-events-none transition">
-        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      <button id="btn-delete" title="Delete Selected Object (Del)" disabled
+        class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EF4444]/10 border border-[#EF4444]/25 text-[#EF4444] disabled:opacity-40 disabled:pointer-events-none transition">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6" />
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+        </svg>
         <span>Delete</span>
       </button>
     </div>
@@ -204,12 +251,24 @@
 
     <!-- 10–11. Import Model & Export Model -->
     <div class="flex items-center gap-2 shrink-0">
-      <button id="btn-import-json" title="Import JSON Model" class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition">
-        <svg class="w-4 h-4 text-[#64748B] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <button id="btn-import-json" title="Import JSON Model"
+        class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition">
+        <svg class="w-4 h-4 text-[#64748B] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="17 8 12 3 7 8" />
+          <line x1="12" y1="3" x2="12" y2="15" />
+        </svg>
         <span>Import Model</span>
       </button>
-      <button id="btn-export" title="Export Model as JSON" class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 rounded-lg text-xs font-semibold bg-[#3B82F6] hover:bg-[#2563EB] text-white shadow-sm transition">
-        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <button id="btn-export" title="Export Model as JSON"
+        class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 rounded-lg text-xs font-semibold bg-[#3B82F6] hover:bg-[#2563EB] text-white shadow-sm transition">
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+          <polyline points="7 10 12 15 17 10" />
+          <line x1="12" y1="15" x2="12" y2="3" />
+        </svg>
         <span>Export Model</span>
       </button>
       <input id="json-file-input" type="file" accept=".json,application/json" class="hidden" />
@@ -220,13 +279,19 @@
   <div class="flex-1 flex min-h-0 overflow-hidden bg-[#F8FAFC]">
 
     <!-- LEFT SIDEBAR: Components Library & Scene Objects -->
-    <aside id="left-sidebar" class="w-64 lg:w-72 shrink-0 bg-[#FFFFFF] border-r border-[#E2E8F0] flex flex-col min-h-0 transition-all duration-200 ease-in-out overflow-hidden">
+    <aside id="left-sidebar"
+      class="w-64 lg:w-72 shrink-0 bg-[#FFFFFF] border-r border-[#E2E8F0] flex flex-col min-h-0 transition-all duration-200 ease-in-out overflow-hidden">
       <!-- Slim Collapsed Rail (shown when Left Panel is collapsed) -->
       <div id="left-collapsed-rail" class="hidden flex-1 flex flex-col items-center py-3 gap-4 bg-[#FFFFFF]">
-        <button id="btn-expand-left-panel" title="Expand Panel" class="w-7 h-7 rounded-lg bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] hover:text-[#3B82F6] flex items-center justify-center transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+        <button id="btn-expand-left-panel" title="Expand Panel"
+          class="w-7 h-7 rounded-lg bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] hover:text-[#3B82F6] flex items-center justify-center transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6" />
+          </svg>
         </button>
-        <span class="text-[11px] font-semibold uppercase tracking-widest text-[#64748B] [writing-mode:vertical-rl] rotate-180 select-none">Components</span>
+        <span
+          class="text-[11px] font-semibold uppercase tracking-widest text-[#64748B] [writing-mode:vertical-rl] rotate-180 select-none">Components</span>
       </div>
 
       <!-- Expanded Left Sidebar Content -->
@@ -236,23 +301,33 @@
           <div class="flex items-center justify-between gap-1">
             <h2 class="text-xs font-semibold uppercase tracking-wider text-[#64748B] truncate">Components Library</h2>
             <div class="flex items-center gap-1 shrink-0">
-              <button id="btn-expand-all" title="Expand all categories" class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#F1F5F9] hover:bg-[#EFF6FF] text-[#64748B] hover:text-[#3B82F6] transition">Expand</button>
-              <button id="btn-collapse-all" title="Collapse all categories" class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#F1F5F9] hover:bg-[#EFF6FF] text-[#64748B] hover:text-[#3B82F6] transition">Collapse</button>
-              <button id="btn-collapse-left-panel" title="Collapse Panel" class="w-6 h-6 rounded-md hover:bg-[#EFF6FF] text-[#64748B] hover:text-[#3B82F6] flex items-center justify-center transition ml-0.5">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              <button id="btn-expand-all" title="Expand all categories"
+                class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#F1F5F9] hover:bg-[#EFF6FF] text-[#64748B] hover:text-[#3B82F6] transition">Expand</button>
+              <button id="btn-collapse-all" title="Collapse all categories"
+                class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-[#F1F5F9] hover:bg-[#EFF6FF] text-[#64748B] hover:text-[#3B82F6] transition">Collapse</button>
+              <button id="btn-collapse-left-panel" title="Collapse Panel"
+                class="w-6 h-6 rounded-md hover:bg-[#EFF6FF] text-[#64748B] hover:text-[#3B82F6] flex items-center justify-center transition ml-0.5">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="15 18 9 12 15 6" />
+                </svg>
               </button>
             </div>
           </div>
           <div class="relative">
-            <svg class="w-3.5 h-3.5 text-[#64748B] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input
-              id="component-search"
-              type="text"
-              placeholder="Search 90+ components & categories..."
-              class="w-full bg-[#F1F5F9] border border-[#E2E8F0] focus:border-[#3B82F6] focus:bg-[#FFFFFF] rounded-lg pl-8 pr-7 py-1.5 text-xs text-[#334155] placeholder-[#64748B] outline-none transition"
-            />
-            <button id="clear-search-btn" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#334155]">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            <svg class="w-3.5 h-3.5 text-[#64748B] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none"
+              viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input id="component-search" type="text" placeholder="Search 90+ components & categories..."
+              class="w-full bg-[#F1F5F9] border border-[#E2E8F0] focus:border-[#3B82F6] focus:bg-[#FFFFFF] rounded-lg pl-8 pr-7 py-1.5 text-xs text-[#334155] placeholder-[#64748B] outline-none transition" />
+            <button id="clear-search-btn"
+              class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#334155]">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
             </button>
           </div>
         </div>
@@ -263,14 +338,20 @@
         </div>
 
         <!-- Scene Hierarchy Panel (Bottom of Left Sidebar — Independently Collapsible) -->
-        <div id="scene-objects-panel" class="h-48 shrink-0 border-t border-[#E2E8F0] flex flex-col bg-[#F8FAFC] transition-all duration-200 ease-in-out overflow-hidden">
+        <div id="scene-objects-panel"
+          class="h-48 shrink-0 border-t border-[#E2E8F0] flex flex-col bg-[#F8FAFC] transition-all duration-200 ease-in-out overflow-hidden">
           <div class="h-9 shrink-0 px-3 border-b border-[#E2E8F0] flex items-center justify-between bg-[#FFFFFF]">
             <div class="flex items-center gap-2">
               <span class="text-xs font-semibold uppercase tracking-wider text-[#64748B]">Scene Objects</span>
-              <span id="scene-object-count" class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#F1F5F9] text-[#334155] border border-[#E2E8F0]">0</span>
+              <span id="scene-object-count"
+                class="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#F1F5F9] text-[#334155] border border-[#E2E8F0]">0</span>
             </div>
-            <button id="btn-toggle-scene-objects" title="Minimize Panel" class="w-6 h-6 rounded-md hover:bg-[#EFF6FF] text-[#64748B] hover:text-[#3B82F6] flex items-center justify-center transition">
-              <svg id="scene-objects-arrow" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+            <button id="btn-toggle-scene-objects" title="Minimize Panel"
+              class="w-6 h-6 rounded-md hover:bg-[#EFF6FF] text-[#64748B] hover:text-[#3B82F6] flex items-center justify-center transition">
+              <svg id="scene-objects-arrow" class="w-4 h-4 transition-transform duration-200" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
             </button>
           </div>
           <div id="scene-hierarchy-list" class="flex-1 overflow-y-auto p-1.5 space-y-0.5">
@@ -287,61 +368,107 @@
 
       <!-- Floating Top-Left Transform & View Controls -->
       <div class="absolute top-3 left-3 flex flex-wrap items-center gap-1.5 z-10 pointer-events-auto">
-        <div class="bg-[#FFFFFF]/95 backdrop-blur-md border border-[#E2E8F0] rounded-xl p-1 flex items-center gap-0.5 shadow-sm">
-          <button data-transform-mode="translate" title="Move Tool (W)" class="transform-mode-btn active px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition bg-[#3B82F6] text-white">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>
+        <div
+          class="bg-[#FFFFFF]/95 backdrop-blur-md border border-[#E2E8F0] rounded-xl p-1 flex items-center gap-0.5 shadow-sm">
+          <button data-transform-mode="translate" title="Move Tool (W)"
+            class="transform-mode-btn active px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition bg-[#3B82F6] text-white">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="5 9 2 12 5 15" />
+              <polyline points="9 5 12 2 15 5" />
+              <polyline points="15 19 12 22 9 19" />
+              <polyline points="19 9 22 12 19 15" />
+              <line x1="2" y1="12" x2="22" y2="12" />
+              <line x1="12" y1="2" x2="12" y2="22" />
+            </svg>
             <span class="hidden sm:inline">Move</span>
           </button>
-          <button data-transform-mode="rotate" title="Rotate Tool (E)" class="transform-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition text-[#334155] hover:bg-[#EFF6FF]">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
+          <button data-transform-mode="rotate" title="Rotate Tool (E)"
+            class="transform-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition text-[#334155] hover:bg-[#EFF6FF]">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8" />
+              <path d="M21 3v5h-5" />
+            </svg>
             <span class="hidden sm:inline">Rotate</span>
           </button>
-          <button data-transform-mode="scale" title="Scale Tool (R)" class="transform-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition text-[#334155] hover:bg-[#EFF6FF]">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+          <button data-transform-mode="scale" title="Scale Tool (R)"
+            class="transform-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition text-[#334155] hover:bg-[#EFF6FF]">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+              stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 3 21 3 21 9" />
+              <polyline points="9 21 3 21 3 15" />
+              <line x1="21" y1="3" x2="14" y2="10" />
+              <line x1="3" y1="21" x2="10" y2="14" />
+            </svg>
             <span class="hidden sm:inline">Scale</span>
           </button>
         </div>
 
-        <div class="bg-[#FFFFFF]/95 backdrop-blur-md border border-[#E2E8F0] rounded-xl p-1 flex items-center gap-0.5 shadow-sm">
-          <button id="btn-toggle-snap" title="Toggle Snap (0.5 units / 15°)" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#334155] hover:bg-[#EFF6FF] transition flex items-center gap-1">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 15l-4-4 4-4"/><path d="M18 9l4 4-4 4"/><path d="M2 11h20"/></svg>
+        <div
+          class="bg-[#FFFFFF]/95 backdrop-blur-md border border-[#E2E8F0] rounded-xl p-1 flex items-center gap-0.5 shadow-sm">
+          <button id="btn-toggle-snap" title="Toggle Snap (0.5 units / 15°)"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#334155] hover:bg-[#EFF6FF] transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 15l-4-4 4-4" />
+              <path d="M18 9l4 4-4 4" />
+              <path d="M2 11h20" />
+            </svg>
             <span class="hidden md:inline">Snap</span>
           </button>
-          <button id="btn-reset-camera" title="Reset Camera View" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#334155] hover:bg-[#EFF6FF] transition flex items-center gap-1">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <button id="btn-reset-camera" title="Reset Camera View"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#334155] hover:bg-[#EFF6FF] transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
             <span class="hidden md:inline">Reset View</span>
           </button>
         </div>
       </div>
 
       <!-- Drop Overlay Hint -->
-      <div id="drop-overlay" class="hidden absolute inset-0 bg-[#EFF6FF]/75 border-2 border-dashed border-[#60A5FA] pointer-events-none flex items-center justify-center z-20">
-        <div class="bg-[#FFFFFF] border border-[#60A5FA] rounded-xl px-5 py-3 shadow-lg text-sm font-medium text-[#334155]">
+      <div id="drop-overlay"
+        class="hidden absolute inset-0 bg-[#EFF6FF]/75 border-2 border-dashed border-[#60A5FA] pointer-events-none flex items-center justify-center z-20">
+        <div
+          class="bg-[#FFFFFF] border border-[#60A5FA] rounded-xl px-5 py-3 shadow-lg text-sm font-medium text-[#334155]">
           Drop component onto the 3D working surface
         </div>
       </div>
     </main>
 
     <!-- RIGHT SIDEBAR: Properties & Settings -->
-    <aside id="right-sidebar" class="w-72 lg:w-80 shrink-0 bg-[#FFFFFF] border-l border-[#E2E8F0] flex flex-col min-h-0 transition-all duration-200 ease-in-out overflow-hidden">
+    <aside id="right-sidebar"
+      class="w-72 lg:w-80 shrink-0 bg-[#FFFFFF] border-l border-[#E2E8F0] flex flex-col min-h-0 transition-all duration-200 ease-in-out overflow-hidden">
       <!-- Slim Collapsed Rail (shown when Right Panel is collapsed) -->
       <div id="right-collapsed-rail" class="hidden flex-1 flex flex-col items-center py-3 gap-4 bg-[#FFFFFF]">
-        <button id="btn-expand-right-panel" title="Expand Panel" class="w-7 h-7 rounded-lg bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] hover:text-[#3B82F6] flex items-center justify-center transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+        <button id="btn-expand-right-panel" title="Expand Panel"
+          class="w-7 h-7 rounded-lg bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] hover:text-[#3B82F6] flex items-center justify-center transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
         </button>
-        <span class="text-[11px] font-semibold uppercase tracking-widest text-[#64748B] [writing-mode:vertical-rl] select-none">Properties</span>
+        <span
+          class="text-[11px] font-semibold uppercase tracking-widest text-[#64748B] [writing-mode:vertical-rl] select-none">Properties</span>
       </div>
 
       <!-- Expanded Right Sidebar Content -->
       <div id="right-expanded-content" class="flex-1 flex flex-col min-h-0 min-w-[18rem]">
         <div class="px-4 py-3 border-b border-[#E2E8F0] flex items-center justify-between gap-2 shrink-0">
           <div class="flex items-center gap-2 min-w-0">
-            <button id="btn-collapse-right-panel" title="Collapse Panel" class="w-6 h-6 rounded-md hover:bg-[#EFF6FF] text-[#64748B] hover:text-[#3B82F6] flex items-center justify-center transition shrink-0">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            <button id="btn-collapse-right-panel" title="Collapse Panel"
+              class="w-6 h-6 rounded-md hover:bg-[#EFF6FF] text-[#64748B] hover:text-[#3B82F6] flex items-center justify-center transition shrink-0">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
             </button>
-            <h2 class="text-xs font-semibold uppercase tracking-wider text-[#64748B] truncate">Properties &amp; Settings</h2>
+            <h2 class="text-xs font-semibold uppercase tracking-wider text-[#64748B] truncate">Properties &amp; Settings
+            </h2>
           </div>
-          <span id="selected-type-badge" class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#DBEAFE] text-[#1D4ED8] border border-[#60A5FA]/40 shrink-0"></span>
+          <span id="selected-type-badge"
+            class="hidden text-[11px] font-medium px-2 py-0.5 rounded-full bg-[#DBEAFE] text-[#1D4ED8] border border-[#60A5FA]/40 shrink-0"></span>
         </div>
 
         <!-- Scrollable Right Sidebar Body -->
@@ -350,231 +477,326 @@
           <div class="bg-[#F1F5F9] rounded-xl p-3 border border-[#E2E8F0] space-y-2">
             <h3 class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Editing Actions</h3>
             <div class="grid grid-cols-2 gap-1.5">
-              <button id="btn-copy" title="Copy Selected Object (Ctrl+C)" disabled class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
-                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <button id="btn-copy" title="Copy Selected Object (Ctrl+C)" disabled
+                class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
                 <span>Copy</span>
               </button>
-              <button id="btn-paste" title="Paste Object (Ctrl+V)" disabled class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
-                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>
+              <button id="btn-paste" title="Paste Object (Ctrl+V)" disabled
+                class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                  <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+                </svg>
                 <span>Paste</span>
               </button>
-              <button id="btn-duplicate" title="Duplicate Selected Object (Ctrl+D)" disabled class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
-                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+              <button id="btn-duplicate" title="Duplicate Selected Object (Ctrl+D)" disabled
+                class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="8" y="8" width="12" height="12" rx="2" />
+                  <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+                </svg>
                 <span>Duplicate</span>
               </button>
-              <button id="btn-group" title="Group Selected Objects (Ctrl+G — Shift+Click to multi-select)" disabled class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
-                <svg class="w-3.5 h-3.5 text-[#3B82F6] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M10 6.5h4a2 2 0 0 1 2 2v5.5"/><path d="M6.5 10v4a2 2 0 0 0 2 2H14"/></svg>
+              <button id="btn-group" title="Group Selected Objects (Ctrl+G — Shift+Click to multi-select)" disabled
+                class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
+                <svg class="w-3.5 h-3.5 text-[#3B82F6] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1" />
+                  <rect x="14" y="14" width="7" height="7" rx="1" />
+                  <path d="M10 6.5h4a2 2 0 0 1 2 2v5.5" />
+                  <path d="M6.5 10v4a2 2 0 0 0 2 2H14" />
+                </svg>
                 <span>Group</span>
               </button>
-              <button id="btn-ungroup" title="Ungroup Selected Group (Ctrl+Shift+G)" disabled class="col-span-2 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
-                <svg class="w-3.5 h-3.5 text-[#64748B] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><line x1="10" y1="14" x2="14" y2="10"/></svg>
+              <button id="btn-ungroup" title="Ungroup Selected Group (Ctrl+Shift+G)" disabled
+                class="col-span-2 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
+                <svg class="w-3.5 h-3.5 text-[#64748B] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="3" width="7" height="7" rx="1" />
+                  <rect x="14" y="14" width="7" height="7" rx="1" />
+                  <line x1="10" y1="14" x2="14" y2="10" />
+                </svg>
                 <span>Ungroup</span>
               </button>
             </div>
           </div>
 
           <!-- Empty State (No Object Selected) -->
-          <div id="properties-empty" class="flex flex-col items-center justify-center py-8 px-4 text-center bg-[#F8FAFC] rounded-xl border border-dashed border-[#E2E8F0]">
-            <div class="w-11 h-11 rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] flex items-center justify-center mb-2.5 text-[#64748B]">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+          <div id="properties-empty"
+            class="flex flex-col items-center justify-center py-8 px-4 text-center bg-[#F8FAFC] rounded-xl border border-dashed border-[#E2E8F0]">
+            <div
+              class="w-11 h-11 rounded-2xl bg-[#FFFFFF] border border-[#E2E8F0] flex items-center justify-center mb-2.5 text-[#64748B]">
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                <path
+                  d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+              </svg>
             </div>
             <p class="text-xs font-semibold text-[#334155]">No Object Selected</p>
-            <p class="text-[11px] text-[#64748B] mt-1 leading-relaxed">Click any object in the 3D workspace or drag a component from the left library to edit its properties.</p>
+            <p class="text-[11px] text-[#64748B] mt-1 leading-relaxed">Click any object in the 3D workspace or drag a
+              component from the left library to edit its properties.</p>
           </div>
 
           <!-- 2–8. Active Object Properties Form -->
           <div id="properties-form" class="hidden space-y-4">
             <!-- 2. Selected Object Information -->
             <div class="bg-[#F1F5F9] rounded-xl p-3 border border-[#E2E8F0] space-y-1.5">
-              <label class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Selected Object Information</label>
-              <input id="prop-name" type="text" class="w-full bg-[#FFFFFF] border border-[#E2E8F0] focus:border-[#3B82F6] rounded-lg px-3 py-1.5 text-xs font-medium text-[#334155] outline-none transition" />
+              <label class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Selected Object
+                Information</label>
+              <input id="prop-name" type="text"
+                class="w-full bg-[#FFFFFF] border border-[#E2E8F0] focus:border-[#3B82F6] rounded-lg px-3 py-1.5 text-xs font-medium text-[#334155] outline-none transition" />
             </div>
 
-        <!-- Position X, Y, Z -->
-        <div class="bg-[#F1F5F9] rounded-xl p-3 border border-[#E2E8F0] space-y-2">
-          <div class="flex items-center justify-between">
-            <label class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Position</label>
-            <span class="text-[10px] font-mono text-[#64748B]">units</span>
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            <div class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
-              <span class="px-2 py-1.5 text-[11px] font-mono font-semibold text-rose-600 bg-rose-50 border-r border-[#E2E8F0]">X</span>
-              <input id="prop-pos-x" type="number" step="0.1" class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+            <!-- Position X, Y, Z -->
+            <div class="bg-[#F1F5F9] rounded-xl p-3 border border-[#E2E8F0] space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Position</label>
+                <span class="text-[10px] font-mono text-[#64748B]">units</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div
+                  class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
+                  <span
+                    class="px-2 py-1.5 text-[11px] font-mono font-semibold text-rose-600 bg-rose-50 border-r border-[#E2E8F0]">X</span>
+                  <input id="prop-pos-x" type="number" step="0.1"
+                    class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+                </div>
+                <div
+                  class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
+                  <span
+                    class="px-2 py-1.5 text-[11px] font-mono font-semibold text-emerald-600 bg-emerald-50 border-r border-[#E2E8F0]">Y</span>
+                  <input id="prop-pos-y" type="number" step="0.1"
+                    class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+                </div>
+                <div
+                  class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
+                  <span
+                    class="px-2 py-1.5 text-[11px] font-mono font-semibold text-blue-600 bg-blue-50 border-r border-[#E2E8F0]">Z</span>
+                  <input id="prop-pos-z" type="number" step="0.1"
+                    class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+                </div>
+              </div>
             </div>
-            <div class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
-              <span class="px-2 py-1.5 text-[11px] font-mono font-semibold text-emerald-600 bg-emerald-50 border-r border-[#E2E8F0]">Y</span>
-              <input id="prop-pos-y" type="number" step="0.1" class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
-            </div>
-            <div class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
-              <span class="px-2 py-1.5 text-[11px] font-mono font-semibold text-blue-600 bg-blue-50 border-r border-[#E2E8F0]">Z</span>
-              <input id="prop-pos-z" type="number" step="0.1" class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
-            </div>
-          </div>
-        </div>
 
-        <!-- Rotation X, Y, Z -->
-        <div class="bg-[#F1F5F9] rounded-xl p-3 border border-[#E2E8F0] space-y-2">
-          <div class="flex items-center justify-between">
-            <label class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Rotation</label>
-            <span class="text-[10px] font-mono text-[#64748B]">degrees</span>
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            <div class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
-              <span class="px-2 py-1.5 text-[11px] font-mono font-semibold text-rose-600 bg-rose-50 border-r border-[#E2E8F0]">X</span>
-              <input id="prop-rot-x" type="number" step="5" class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+            <!-- Rotation X, Y, Z -->
+            <div class="bg-[#F1F5F9] rounded-xl p-3 border border-[#E2E8F0] space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Rotation</label>
+                <span class="text-[10px] font-mono text-[#64748B]">degrees</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div
+                  class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
+                  <span
+                    class="px-2 py-1.5 text-[11px] font-mono font-semibold text-rose-600 bg-rose-50 border-r border-[#E2E8F0]">X</span>
+                  <input id="prop-rot-x" type="number" step="5"
+                    class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+                </div>
+                <div
+                  class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
+                  <span
+                    class="px-2 py-1.5 text-[11px] font-mono font-semibold text-emerald-600 bg-emerald-50 border-r border-[#E2E8F0]">Y</span>
+                  <input id="prop-rot-y" type="number" step="5"
+                    class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+                </div>
+                <div
+                  class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
+                  <span
+                    class="px-2 py-1.5 text-[11px] font-mono font-semibold text-blue-600 bg-blue-50 border-r border-[#E2E8F0]">Z</span>
+                  <input id="prop-rot-z" type="number" step="5"
+                    class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+                </div>
+              </div>
             </div>
-            <div class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
-              <span class="px-2 py-1.5 text-[11px] font-mono font-semibold text-emerald-600 bg-emerald-50 border-r border-[#E2E8F0]">Y</span>
-              <input id="prop-rot-y" type="number" step="5" class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
-            </div>
-            <div class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
-              <span class="px-2 py-1.5 text-[11px] font-mono font-semibold text-blue-600 bg-blue-50 border-r border-[#E2E8F0]">Z</span>
-              <input id="prop-rot-z" type="number" step="5" class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
-            </div>
-          </div>
-        </div>
 
-        <!-- Dimensions: Width, Height, Depth -->
-        <div class="bg-[#F1F5F9] rounded-xl p-3 border border-[#E2E8F0] space-y-2">
-          <div class="flex items-center justify-between">
-            <label class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Dimensions</label>
-            <span class="text-[10px] font-mono text-[#64748B]">W / H / D</span>
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            <div class="space-y-1">
-              <span class="block text-[10px] text-[#64748B]">Width</span>
-              <input id="prop-dim-w" type="number" step="0.1" min="0.05" class="w-full bg-[#FFFFFF] border border-[#E2E8F0] focus:border-[#3B82F6] rounded-lg px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+            <!-- Dimensions: Width, Height, Depth -->
+            <div class="bg-[#F1F5F9] rounded-xl p-3 border border-[#E2E8F0] space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Dimensions</label>
+                <span class="text-[10px] font-mono text-[#64748B]">W / H / D</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div class="space-y-1">
+                  <span class="block text-[10px] text-[#64748B]">Width</span>
+                  <input id="prop-dim-w" type="number" step="0.1" min="0.05"
+                    class="w-full bg-[#FFFFFF] border border-[#E2E8F0] focus:border-[#3B82F6] rounded-lg px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+                </div>
+                <div class="space-y-1">
+                  <span class="block text-[10px] text-[#64748B]">Height</span>
+                  <input id="prop-dim-h" type="number" step="0.1" min="0.05"
+                    class="w-full bg-[#FFFFFF] border border-[#E2E8F0] focus:border-[#3B82F6] rounded-lg px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+                </div>
+                <div class="space-y-1">
+                  <span class="block text-[10px] text-[#64748B]">Depth</span>
+                  <input id="prop-dim-d" type="number" step="0.1" min="0.05"
+                    class="w-full bg-[#FFFFFF] border border-[#E2E8F0] focus:border-[#3B82F6] rounded-lg px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+                </div>
+              </div>
             </div>
-            <div class="space-y-1">
-              <span class="block text-[10px] text-[#64748B]">Height</span>
-              <input id="prop-dim-h" type="number" step="0.1" min="0.05" class="w-full bg-[#FFFFFF] border border-[#E2E8F0] focus:border-[#3B82F6] rounded-lg px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+
+            <!-- Scale Controls -->
+            <div class="bg-[#F1F5F9] rounded-xl p-3 border border-[#E2E8F0] space-y-2">
+              <div class="flex items-center justify-between">
+                <label class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Scale</label>
+                <label class="inline-flex items-center gap-1.5 text-[11px] text-[#64748B] cursor-pointer">
+                  <input id="prop-scale-uniform" type="checkbox"
+                    class="rounded border-[#E2E8F0] bg-[#FFFFFF] text-[#3B82F6] focus:ring-0" />
+                  <span>Uniform</span>
+                </label>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <div
+                  class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
+                  <span
+                    class="px-2 py-1.5 text-[11px] font-mono font-semibold text-rose-600 bg-rose-50 border-r border-[#E2E8F0]">X</span>
+                  <input id="prop-scale-x" type="number" step="0.1" min="0.05"
+                    class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+                </div>
+                <div
+                  class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
+                  <span
+                    class="px-2 py-1.5 text-[11px] font-mono font-semibold text-emerald-600 bg-emerald-50 border-r border-[#E2E8F0]">Y</span>
+                  <input id="prop-scale-y" type="number" step="0.1" min="0.05"
+                    class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+                </div>
+                <div
+                  class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
+                  <span
+                    class="px-2 py-1.5 text-[11px] font-mono font-semibold text-blue-600 bg-blue-50 border-r border-[#E2E8F0]">Z</span>
+                  <input id="prop-scale-z" type="number" step="0.1" min="0.05"
+                    class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+                </div>
+              </div>
             </div>
-            <div class="space-y-1">
-              <span class="block text-[10px] text-[#64748B]">Depth</span>
-              <input id="prop-dim-d" type="number" step="0.1" min="0.05" class="w-full bg-[#FFFFFF] border border-[#E2E8F0] focus:border-[#3B82F6] rounded-lg px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
+
+            <!-- Color & Appearance -->
+            <div class="bg-[#F1F5F9] rounded-xl p-3 border border-[#E2E8F0] space-y-3">
+              <label class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] block">Color &amp;
+                Material</label>
+
+              <!-- Color Picker + Hex + Presets -->
+              <div class="flex items-center gap-2.5">
+                <input id="prop-color" type="color" value="#3b82f6" class="w-9 h-9 rounded-lg shrink-0" />
+                <input id="prop-color-hex" type="text" value="#3b82f6" maxlength="7"
+                  class="flex-1 bg-[#FFFFFF] border border-[#E2E8F0] focus:border-[#3B82F6] rounded-lg px-2.5 py-1.5 text-xs font-mono uppercase text-[#334155] outline-none" />
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button data-swatch="#3b82f6"
+                  class="w-5 h-5 rounded-md bg-[#3b82f6] border border-[#E2E8F0] hover:scale-110 transition"></button>
+                <button data-swatch="#10b981"
+                  class="w-5 h-5 rounded-md bg-[#10b981] border border-[#E2E8F0] hover:scale-110 transition"></button>
+                <button data-swatch="#f59e0b"
+                  class="w-5 h-5 rounded-md bg-[#f59e0b] border border-[#E2E8F0] hover:scale-110 transition"></button>
+                <button data-swatch="#ef4444"
+                  class="w-5 h-5 rounded-md bg-[#ef4444] border border-[#E2E8F0] hover:scale-110 transition"></button>
+                <button data-swatch="#8b5cf6"
+                  class="w-5 h-5 rounded-md bg-[#8b5cf6] border border-[#E2E8F0] hover:scale-110 transition"></button>
+                <button data-swatch="#ec4899"
+                  class="w-5 h-5 rounded-md bg-[#ec4899] border border-[#E2E8F0] hover:scale-110 transition"></button>
+                <button data-swatch="#e2e8f0"
+                  class="w-5 h-5 rounded-md bg-[#e2e8f0] border border-[#CBD5E1] hover:scale-110 transition"></button>
+                <button data-swatch="#475569"
+                  class="w-5 h-5 rounded-md bg-[#475569] border border-[#E2E8F0] hover:scale-110 transition"></button>
+              </div>
+
+              <!-- Material Preset -->
+              <div class="space-y-1.5">
+                <span class="text-[11px] text-[#64748B]">Material Finish</span>
+                <select id="prop-material-type"
+                  class="w-full bg-[#FFFFFF] border border-[#E2E8F0] focus:border-[#3B82F6] rounded-lg px-2.5 py-1.5 text-xs text-[#334155] outline-none">
+                  <option value="standard">Standard (Balanced)</option>
+                  <option value="matte">Matte (Clay / Chalk)</option>
+                  <option value="glossy">Glossy (Plastic / Lacquer)</option>
+                  <option value="metallic">Metallic (Brushed Metal)</option>
+                </select>
+              </div>
+
+              <!-- Roughness & Metalness -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="text-[#64748B]">Roughness</span>
+                  <span id="prop-roughness-val" class="font-mono text-[#334155]">0.40</span>
+                </div>
+                <input id="prop-roughness" type="range" min="0" max="1" step="0.05" value="0.4" class="w-full" />
+              </div>
+
+              <div class="space-y-2">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="text-[#64748B]">Metalness</span>
+                  <span id="prop-metalness-val" class="font-mono text-[#334155]">0.15</span>
+                </div>
+                <input id="prop-metalness" type="range" min="0" max="1" step="0.05" value="0.15" class="w-full" />
+              </div>
+
+              <!-- Opacity -->
+              <div class="space-y-2">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="text-[#64748B]">Opacity</span>
+                  <span id="prop-opacity-val" class="font-mono text-[#334155]">100%</span>
+                </div>
+                <input id="prop-opacity" type="range" min="0.1" max="1" step="0.05" value="1" class="w-full" />
+              </div>
+
+              <!-- Wireframe Toggle -->
+              <label class="flex items-center justify-between pt-1 cursor-pointer">
+                <span class="text-xs text-[#334155]">Wireframe Mode</span>
+                <input id="prop-wireframe" type="checkbox"
+                  class="rounded border-[#E2E8F0] bg-[#FFFFFF] text-[#3B82F6] focus:ring-0" />
+              </label>
+            </div>
+
+            <!-- 8. Advanced Settings -->
+            <div class="bg-[#F1F5F9] rounded-xl p-3 border border-[#E2E8F0] space-y-2">
+              <label class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] block">Advanced
+                Settings</label>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btn-reset-transform"
+                  class="px-3 py-2 rounded-lg text-xs font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition flex items-center justify-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 text-[#64748B]" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                    <path d="M3 3v5h5" />
+                  </svg>
+                  Reset Transform
+                </button>
+                <button id="btn-prop-delete"
+                  class="px-3 py-2 rounded-lg text-xs font-medium bg-[#EF4444]/10 hover:bg-[#EF4444]/20 border border-[#EF4444]/30 text-[#EF4444] transition flex items-center justify-center gap-1.5">
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6" />
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" />
+                  </svg>
+                  Delete Object
+                </button>
+              </div>
             </div>
           </div>
-        </div>
-
-        <!-- Scale Controls -->
-        <div class="bg-[#F1F5F9] rounded-xl p-3 border border-[#E2E8F0] space-y-2">
-          <div class="flex items-center justify-between">
-            <label class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B]">Scale</label>
-            <label class="inline-flex items-center gap-1.5 text-[11px] text-[#64748B] cursor-pointer">
-              <input id="prop-scale-uniform" type="checkbox" class="rounded border-[#E2E8F0] bg-[#FFFFFF] text-[#3B82F6] focus:ring-0" />
-              <span>Uniform</span>
-            </label>
-          </div>
-          <div class="grid grid-cols-3 gap-2">
-            <div class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
-              <span class="px-2 py-1.5 text-[11px] font-mono font-semibold text-rose-600 bg-rose-50 border-r border-[#E2E8F0]">X</span>
-              <input id="prop-scale-x" type="number" step="0.1" min="0.05" class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
-            </div>
-            <div class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
-              <span class="px-2 py-1.5 text-[11px] font-mono font-semibold text-emerald-600 bg-emerald-50 border-r border-[#E2E8F0]">Y</span>
-              <input id="prop-scale-y" type="number" step="0.1" min="0.05" class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
-            </div>
-            <div class="flex items-center bg-[#FFFFFF] border border-[#E2E8F0] focus-within:border-[#3B82F6] rounded-lg overflow-hidden">
-              <span class="px-2 py-1.5 text-[11px] font-mono font-semibold text-blue-600 bg-blue-50 border-r border-[#E2E8F0]">Z</span>
-              <input id="prop-scale-z" type="number" step="0.1" min="0.05" class="w-full bg-transparent px-2 py-1 text-xs font-mono text-[#334155] outline-none" />
-            </div>
-          </div>
-        </div>
-
-        <!-- Color & Appearance -->
-        <div class="bg-[#F1F5F9] rounded-xl p-3 border border-[#E2E8F0] space-y-3">
-          <label class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] block">Color &amp; Material</label>
-
-          <!-- Color Picker + Hex + Presets -->
-          <div class="flex items-center gap-2.5">
-            <input id="prop-color" type="color" value="#3b82f6" class="w-9 h-9 rounded-lg shrink-0" />
-            <input id="prop-color-hex" type="text" value="#3b82f6" maxlength="7" class="flex-1 bg-[#FFFFFF] border border-[#E2E8F0] focus:border-[#3B82F6] rounded-lg px-2.5 py-1.5 text-xs font-mono uppercase text-[#334155] outline-none" />
-          </div>
-          <div class="flex items-center gap-1.5 flex-wrap">
-            <button data-swatch="#3b82f6" class="w-5 h-5 rounded-md bg-[#3b82f6] border border-[#E2E8F0] hover:scale-110 transition"></button>
-            <button data-swatch="#10b981" class="w-5 h-5 rounded-md bg-[#10b981] border border-[#E2E8F0] hover:scale-110 transition"></button>
-            <button data-swatch="#f59e0b" class="w-5 h-5 rounded-md bg-[#f59e0b] border border-[#E2E8F0] hover:scale-110 transition"></button>
-            <button data-swatch="#ef4444" class="w-5 h-5 rounded-md bg-[#ef4444] border border-[#E2E8F0] hover:scale-110 transition"></button>
-            <button data-swatch="#8b5cf6" class="w-5 h-5 rounded-md bg-[#8b5cf6] border border-[#E2E8F0] hover:scale-110 transition"></button>
-            <button data-swatch="#ec4899" class="w-5 h-5 rounded-md bg-[#ec4899] border border-[#E2E8F0] hover:scale-110 transition"></button>
-            <button data-swatch="#e2e8f0" class="w-5 h-5 rounded-md bg-[#e2e8f0] border border-[#CBD5E1] hover:scale-110 transition"></button>
-            <button data-swatch="#475569" class="w-5 h-5 rounded-md bg-[#475569] border border-[#E2E8F0] hover:scale-110 transition"></button>
-          </div>
-
-          <!-- Material Preset -->
-          <div class="space-y-1.5">
-            <span class="text-[11px] text-[#64748B]">Material Finish</span>
-            <select id="prop-material-type" class="w-full bg-[#FFFFFF] border border-[#E2E8F0] focus:border-[#3B82F6] rounded-lg px-2.5 py-1.5 text-xs text-[#334155] outline-none">
-              <option value="standard">Standard (Balanced)</option>
-              <option value="matte">Matte (Clay / Chalk)</option>
-              <option value="glossy">Glossy (Plastic / Lacquer)</option>
-              <option value="metallic">Metallic (Brushed Metal)</option>
-            </select>
-          </div>
-
-          <!-- Roughness & Metalness -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between text-[11px]">
-              <span class="text-[#64748B]">Roughness</span>
-              <span id="prop-roughness-val" class="font-mono text-[#334155]">0.40</span>
-            </div>
-            <input id="prop-roughness" type="range" min="0" max="1" step="0.05" value="0.4" class="w-full" />
-          </div>
-
-          <div class="space-y-2">
-            <div class="flex items-center justify-between text-[11px]">
-              <span class="text-[#64748B]">Metalness</span>
-              <span id="prop-metalness-val" class="font-mono text-[#334155]">0.15</span>
-            </div>
-            <input id="prop-metalness" type="range" min="0" max="1" step="0.05" value="0.15" class="w-full" />
-          </div>
-
-          <!-- Opacity -->
-          <div class="space-y-2">
-            <div class="flex items-center justify-between text-[11px]">
-              <span class="text-[#64748B]">Opacity</span>
-              <span id="prop-opacity-val" class="font-mono text-[#334155]">100%</span>
-            </div>
-            <input id="prop-opacity" type="range" min="0.1" max="1" step="0.05" value="1" class="w-full" />
-          </div>
-
-          <!-- Wireframe Toggle -->
-          <label class="flex items-center justify-between pt-1 cursor-pointer">
-            <span class="text-xs text-[#334155]">Wireframe Mode</span>
-            <input id="prop-wireframe" type="checkbox" class="rounded border-[#E2E8F0] bg-[#FFFFFF] text-[#3B82F6] focus:ring-0" />
-          </label>
-        </div>
-
-        <!-- 8. Advanced Settings -->
-        <div class="bg-[#F1F5F9] rounded-xl p-3 border border-[#E2E8F0] space-y-2">
-          <label class="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] block">Advanced Settings</label>
-          <div class="grid grid-cols-2 gap-2">
-            <button id="btn-reset-transform" class="px-3 py-2 rounded-lg text-xs font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition flex items-center justify-center gap-1.5">
-              <svg class="w-3.5 h-3.5 text-[#64748B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-              Reset Transform
-            </button>
-            <button id="btn-prop-delete" class="px-3 py-2 rounded-lg text-xs font-medium bg-[#EF4444]/10 hover:bg-[#EF4444]/20 border border-[#EF4444]/30 text-[#EF4444] transition flex items-center justify-center gap-1.5">
-              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
-              Delete Object
-            </button>
-          </div>
-        </div>
-      </div>
         </div>
       </div>
     </aside>
   </div>
 
   <!-- ==================== LOAD / MANAGE MODELS MODAL ==================== -->
-  <div id="load-modal" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[82vh]">
+  <div id="load-modal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4">
+    <div
+      class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[82vh]">
       <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
         <div>
           <h3 class="text-base font-semibold text-[#334155]">Saved 3D Models</h3>
           <p class="text-xs text-[#64748B] mt-0.5">Load, rename, duplicate, or manage your LocalStorage projects</p>
         </div>
-        <button id="close-load-modal" class="p-1.5 rounded-lg text-[#64748B] hover:text-[#334155] hover:bg-[#EFF6FF] transition">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        <button id="close-load-modal"
+          class="p-1.5 rounded-lg text-[#64748B] hover:text-[#334155] hover:bg-[#EFF6FF] transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
         </button>
       </div>
 
@@ -583,11 +805,18 @@
       </div>
 
       <div class="px-5 py-3.5 border-t border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between">
-        <button id="modal-import-json" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition flex items-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-[#64748B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <button id="modal-import-json"
+          class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-[#64748B]" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
           Import JSON File
         </button>
-        <button id="modal-new-project" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#3B82F6] hover:bg-[#2563EB] text-white transition">
+        <button id="modal-new-project"
+          class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#3B82F6] hover:bg-[#2563EB] text-white transition">
           + New Model
         </button>
       </div>
@@ -595,12 +824,39 @@
   </div>
 
   <!-- ==================== LIBRARY HOVER DETAILS POPOVER ==================== -->
-  <div id="library-hover-popover" class="fixed z-50 w-72 bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl shadow-xl p-3.5 pointer-events-none opacity-0 -translate-x-1 transition-all duration-150 ease-out hidden"></div>
+  <div id="library-hover-popover"
+    class="fixed z-50 w-72 bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl shadow-xl p-3.5 pointer-events-none opacity-0 -translate-x-1 transition-all duration-150 ease-out hidden">
+  </div>
 
   <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
   <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ==================== APPLICATION LOGIC ==================== -->
-  <script type="module" src="assets/js/main.js"></script>
+  <script src="assets/js/constants.js"></script>
+  <script src="assets/js/utils.js"></script>
+  <script src="assets/js/icons.js"></script>
+  <script src="assets/js/catalog.js"></script>
+  <script src="assets/js/state.js"></script>
+  <script src="assets/js/workspace.js"></script>
+  <script src="assets/js/objectFactory.js"></script>
+  <script src="assets/js/selection.js"></script>
+  <script src="assets/js/hierarchy.js"></script>
+  <script src="assets/js/sceneOps.js"></script>
+  <script src="assets/js/history.js"></script>
+  <script src="assets/js/properties.js"></script>
+  <script src="assets/js/actions.js"></script>
+  <script src="assets/js/libraryPanel.js"></script>
+  <script src="assets/js/projectManager.js"></script>
+  <script src="assets/js/panels.js"></script>
+  <script src="assets/js/shortcuts.js"></script>
+  <script src="assets/js/main.js"></script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { TransformControls } from 'three/addons/controls/TransformControls.js';
+    window.App3D.boot({ THREE, OrbitControls, TransformControls });
+  </script>
 </body>
+
 </html>

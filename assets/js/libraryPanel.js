@@ -1,353 +1,338 @@
-import * as THREE from 'three';
-import { CATEGORY_DESCRIPTIONS, COMPONENT_CATALOG, getCatalogItem } from './catalog.js';
-import { FAVORITES_KEY, RECENT_KEY } from './constants.js';
-import { createSceneObject } from './sceneOps.js';
-import { state } from './state.js';
-import { escapeHtml, showToast } from './utils.js';
-import { camera, pointer, raycaster, renderer, viewportWrapper } from './workspace.js';
+(() => {
+  const App = (window.App3D = window.App3D || {});
 
-const componentsContainer = document.getElementById('components-container');
-const searchInput = document.getElementById('component-search');
-const clearSearchBtn = document.getElementById('clear-search-btn');
-const dropOverlay = document.getElementById('drop-overlay');
-const hoverPopover = document.getElementById('library-hover-popover');
-let hoverHideTimer = null;
+  const componentsContainer = document.getElementById('components-container');
+  const searchInput = document.getElementById('component-search');
+  const clearSearchBtn = document.getElementById('clear-search-btn');
+  const dropOverlay = document.getElementById('drop-overlay');
+  const hoverPopover = document.getElementById('library-hover-popover');
+  let hoverHideTimer = null;
 
-function positionHoverPopover(anchorEl) {
-  const rect = anchorEl.getBoundingClientRect();
-  const sidebarRect = document.getElementById('left-sidebar').getBoundingClientRect();
-  const left = sidebarRect.right + 10;
-  const maxTop = window.innerHeight - hoverPopover.offsetHeight - 12;
-  const top = Math.max(64, Math.min(rect.top, maxTop));
-  hoverPopover.style.left = `${left}px`;
-  hoverPopover.style.top = `${top}px`;
-}
-
-function showHoverPopover(anchorEl, htmlContent) {
-  if (hoverHideTimer) {
-    clearTimeout(hoverHideTimer);
-    hoverHideTimer = null;
+  function positionHoverPopover(anchorEl) {
+    const rect = anchorEl.getBoundingClientRect();
+    const sidebarRect = document.getElementById('left-sidebar').getBoundingClientRect();
+    const left = sidebarRect.right + 10;
+    const maxTop = window.innerHeight - hoverPopover.offsetHeight - 12;
+    const top = Math.max(64, Math.min(rect.top, maxTop));
+    hoverPopover.style.left = `${left}px`;
+    hoverPopover.style.top = `${top}px`;
   }
-  hoverPopover.innerHTML = htmlContent;
-  hoverPopover.classList.remove('hidden');
-  positionHoverPopover(anchorEl);
-  requestAnimationFrame(() => {
-    hoverPopover.classList.remove('opacity-0', '-translate-x-1');
-    hoverPopover.classList.add('opacity-100', 'translate-x-0');
-  });
-}
 
-function hideHoverPopover(immediate = false) {
-  if (hoverHideTimer) clearTimeout(hoverHideTimer);
-  if (immediate) {
-    hoverPopover.classList.add('hidden', 'opacity-0', '-translate-x-1');
+  function showHoverPopover(anchorEl, htmlContent) {
+    if (hoverHideTimer) {
+      clearTimeout(hoverHideTimer);
+      hoverHideTimer = null;
+    }
+    hoverPopover.innerHTML = htmlContent;
+    hoverPopover.classList.remove('hidden');
+    positionHoverPopover(anchorEl);
+    requestAnimationFrame(() => {
+      hoverPopover.classList.remove('opacity-0', '-translate-x-1');
+      hoverPopover.classList.add('opacity-100', 'translate-x-0');
+    });
+  }
+
+  function hideHoverPopover(immediate = false) {
+    if (hoverHideTimer) clearTimeout(hoverHideTimer);
+    if (immediate) {
+      hoverPopover.classList.add('hidden', 'opacity-0', '-translate-x-1');
+      hoverPopover.classList.remove('opacity-100', 'translate-x-0');
+      return;
+    }
+    hoverPopover.classList.add('opacity-0', '-translate-x-1');
     hoverPopover.classList.remove('opacity-100', 'translate-x-0');
-    return;
-  }
-  hoverPopover.classList.add('opacity-0', '-translate-x-1');
-  hoverPopover.classList.remove('opacity-100', 'translate-x-0');
-  hoverHideTimer = setTimeout(() => {
-    hoverPopover.classList.add('hidden');
-  }, 150);
-}
-
-function showCategoryHoverDetails(anchorEl, category, items) {
-  const desc = CATEGORY_DESCRIPTIONS[category] || `Collection of ${items.length} customizable 3D ${category.toLowerCase()} components.`;
-  const previewItems = items.slice(0, 6);
-  const extraCount = items.length - previewItems.length;
-  showHoverPopover(anchorEl, `
-    <div class="space-y-2.5">
-      <div class="flex items-start justify-between gap-2">
-        <div>
-          <h4 class="text-xs font-semibold text-[#334155]">${escapeHtml(category)}</h4>
-          <p class="text-[11px] text-[#64748B] mt-0.5 leading-snug">${escapeHtml(desc)}</p>
-        </div>
-        <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#DBEAFE] text-[#1D4ED8] shrink-0">${items.length} items</span>
-      </div>
-      <div class="border-t border-[#E2E8F0] pt-2">
-        <span class="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] block mb-1.5">Available Components</span>
-        <div class="grid grid-cols-2 gap-1.5">
-          ${previewItems.map(it => `
-            <div class="flex items-center gap-1.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2 py-1">
-              <span class="w-5 h-5 rounded bg-[#FFFFFF] border border-[#E2E8F0] flex items-center justify-center text-[#3B82F6] shrink-0 [&>svg]:w-3.5 [&>svg]:h-3.5">${it.icon}</span>
-              <span class="text-[11px] text-[#334155] truncate">${escapeHtml(it.name)}</span>
-            </div>
-          `).join('')}
-        </div>
-        ${extraCount > 0 ? `<p class="text-[10px] text-[#64748B] mt-1.5">+${extraCount} more component${extraCount === 1 ? '' : 's'}</p>` : ''}
-      </div>
-    </div>
-  `);
-}
-
-function showComponentHoverDetails(anchorEl, item) {
-  const catDesc = CATEGORY_DESCRIPTIONS[item.category] || 'Customizable 3D studio component.';
-  const partCount = item.parts ? item.parts.length : 1;
-  showHoverPopover(anchorEl, `
-    <div class="space-y-2">
-      <div class="flex items-center gap-2.5">
-        <div class="w-10 h-10 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center text-[#3B82F6] shrink-0">
-          ${item.icon}
-        </div>
-        <div class="min-w-0">
-          <h4 class="text-xs font-semibold text-[#334155] truncate">${escapeHtml(item.name)}</h4>
-          <p class="text-[10px] text-[#64748B] truncate">${escapeHtml(item.category)}${item.subcategory ? ' • ' + escapeHtml(item.subcategory) : ''}</p>
-        </div>
-      </div>
-      <p class="text-[11px] text-[#64748B] leading-snug">
-        Editable 3D ${escapeHtml(item.name.toLowerCase())} (${partCount} mesh part${partCount === 1 ? '' : 's'}). ${escapeHtml(catDesc)}
-      </p>
-      <div class="flex items-center justify-between pt-1 border-t border-[#E2E8F0] text-[10px] text-[#64748B]">
-        <span>Drag onto canvas or click to add</span>
-        <span class="inline-block w-3 h-3 rounded-sm border border-[#CBD5E1]" style="background:${item.defaultColor}"></span>
-      </div>
-    </div>
-  `);
-}
-
-function toggleFavorite(type) {
-  if (state.favorites.includes(type)) {
-    state.favorites = state.favorites.filter(t => t !== type);
-  } else {
-    state.favorites.unshift(type);
-  }
-  localStorage.setItem(FAVORITES_KEY, JSON.stringify(state.favorites));
-  renderComponentsLibrary(searchInput.value);
-}
-
-function recordRecent(type) {
-  state.recent = [type, ...state.recent.filter(t => t !== type)].slice(0, 6);
-  localStorage.setItem(RECENT_KEY, JSON.stringify(state.recent));
-  renderComponentsLibrary(searchInput.value);
-}
-
-function renderComponentCard(item) {
-  const isFav = state.favorites.includes(item.type);
-  return `
-    <div
-      draggable="true"
-      data-component-type="${item.type}"
-      title="${escapeHtml(item.name)} (${escapeHtml(item.subcategory || item.category)}) — Drag or click to add"
-      class="component-card relative group bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] hover:border-[#60A5FA] rounded-xl p-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing transition duration-150 shadow-sm"
-    >
-      <button
-        type="button"
-        data-fav-type="${item.type}"
-        title="${isFav ? 'Remove from Favorites' : 'Add to Favorites'}"
-        class="fav-btn absolute top-1.5 right-1.5 p-0.5 rounded transition ${isFav ? 'text-amber-400 opacity-100' : 'text-[#CBD5E1] opacity-0 group-hover:opacity-100 hover:text-amber-400'}"
-      >
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-      </button>
-      <div class="w-9 h-9 rounded-lg bg-[#FFFFFF] border border-[#E2E8F0] flex items-center justify-center text-[#334155] group-hover:text-[#3B82F6] group-hover:scale-105 transition">
-        ${item.icon}
-      </div>
-      <span class="text-[11px] font-medium text-[#334155] group-hover:text-[#1E293B] text-center leading-tight line-clamp-1">${escapeHtml(item.name)}</span>
-      <span class="text-[9px] text-[#64748B] truncate max-w-full">${escapeHtml(item.subcategory || '')}</span>
-    </div>
-  `;
-}
-
-export function renderComponentsLibrary(filterText = '') {
-  const query = filterText.trim().toLowerCase();
-  const filtered = COMPONENT_CATALOG.filter(item =>
-    item.name.toLowerCase().includes(query) ||
-    item.category.toLowerCase().includes(query) ||
-    (item.subcategory && item.subcategory.toLowerCase().includes(query))
-  );
-
-  if (filtered.length === 0) {
-    componentsContainer.innerHTML = `
-      <div class="text-center py-8 px-3">
-        <p class="text-xs font-medium text-[#64748B]">No components match "${escapeHtml(filterText)}"</p>
-      </div>
-    `;
-    return;
+    hoverHideTimer = setTimeout(() => {
+      hoverPopover.classList.add('hidden');
+    }, 150);
   }
 
-  let html = '';
-
-  // Favorites & Recently Used sections (shown when not filtering)
-  if (!query) {
-    const favItems = state.favorites.map(t => COMPONENT_CATALOG.find(c => c.type === t)).filter(Boolean);
-    if (favItems.length > 0) {
-      html += `
-        <div class="space-y-1.5 pb-2 border-b border-[#E2E8F0]">
-          <div class="flex items-center justify-between px-0.5">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-600 flex items-center gap-1">★ Favorites</span>
-            <span class="text-[10px] text-[#64748B]">${favItems.length}</span>
+  function showCategoryHoverDetails(anchorEl, category, items) {
+    const desc = App.CATEGORY_DESCRIPTIONS[category] || `Collection of ${items.length} customizable 3D ${category.toLowerCase()} components.`;
+    const previewItems = items.slice(0, 6);
+    const extraCount = items.length - previewItems.length;
+    showHoverPopover(anchorEl, `
+      <div class="space-y-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <h4 class="text-xs font-semibold text-[#334155]">${App.escapeHtml(category)}</h4>
+            <p class="text-[11px] text-[#64748B] mt-0.5 leading-snug">${App.escapeHtml(desc)}</p>
           </div>
-          <div class="grid grid-cols-2 gap-2">${favItems.map(renderComponentCard).join('')}</div>
+          <span class="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-[#DBEAFE] text-[#1D4ED8] shrink-0">${items.length} items</span>
         </div>
-      `;
-    }
-
-    const recentItems = state.recent.map(t => COMPONENT_CATALOG.find(c => c.type === t)).filter(Boolean);
-    if (recentItems.length > 0) {
-      html += `
-        <div class="space-y-1.5 pb-2 border-b border-[#E2E8F0]">
-          <div class="flex items-center justify-between px-0.5">
-            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#3B82F6]">Recently Used</span>
-            <span class="text-[10px] text-[#64748B]">${recentItems.length}</span>
+        <div class="border-t border-[#E2E8F0] pt-2">
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-[#64748B] block mb-1.5">Available Components</span>
+          <div class="grid grid-cols-2 gap-1.5">
+            ${previewItems.map(it => `
+              <div class="flex items-center gap-1.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-2 py-1">
+                <span class="w-5 h-5 rounded bg-[#FFFFFF] border border-[#E2E8F0] flex items-center justify-center text-[#3B82F6] shrink-0 [&>svg]:w-3.5 [&>svg]:h-3.5">${it.icon}</span>
+                <span class="text-[11px] text-[#334155] truncate">${App.escapeHtml(it.name)}</span>
+              </div>
+            `).join('')}
           </div>
-          <div class="grid grid-cols-2 gap-2">${recentItems.map(renderComponentCard).join('')}</div>
+          ${extraCount > 0 ? `<p class="text-[10px] text-[#64748B] mt-1.5">+${extraCount} more component${extraCount === 1 ? '' : 's'}</p>` : ''}
         </div>
-      `;
+      </div>
+    `);
+  }
+
+  function showComponentHoverDetails(anchorEl, item) {
+    const catDesc = App.CATEGORY_DESCRIPTIONS[item.category] || 'Customizable 3D studio component.';
+    const partCount = item.parts ? item.parts.length : 1;
+    showHoverPopover(anchorEl, `
+      <div class="space-y-2">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] flex items-center justify-center text-[#3B82F6] shrink-0">
+            ${item.icon}
+          </div>
+          <div class="min-w-0">
+            <h4 class="text-xs font-semibold text-[#334155] truncate">${App.escapeHtml(item.name)}</h4>
+            <p class="text-[10px] text-[#64748B] truncate">${App.escapeHtml(item.category)}${item.subcategory ? ' • ' + App.escapeHtml(item.subcategory) : ''}</p>
+          </div>
+        </div>
+        <p class="text-[11px] text-[#64748B] leading-snug">
+          Editable 3D ${App.escapeHtml(item.name.toLowerCase())} (${partCount} mesh part${partCount === 1 ? '' : 's'}). ${App.escapeHtml(catDesc)}
+        </p>
+        <div class="flex items-center justify-between pt-1 border-t border-[#E2E8F0] text-[10px] text-[#64748B]">
+          <span>Drag onto canvas or click to add</span>
+          <span class="inline-block w-3 h-3 rounded-sm border border-[#CBD5E1]" style="background:${item.defaultColor}"></span>
+        </div>
+      </div>
+    `);
+  }
+
+  function toggleFavorite(type) {
+    if (App.state.favorites.includes(type)) {
+      App.state.favorites = App.state.favorites.filter(t => t !== type);
+    } else {
+      App.state.favorites.unshift(type);
     }
+    localStorage.setItem(App.FAVORITES_KEY, JSON.stringify(App.state.favorites));
+    App.renderComponentsLibrary(searchInput.value);
   }
 
-  // Group by category
-  const groups = {};
-  for (const item of filtered) {
-    if (!groups[item.category]) groups[item.category] = [];
-    groups[item.category].push(item);
+  function recordRecent(type) {
+    App.state.recent = [type, ...App.state.recent.filter(t => t !== type)].slice(0, 6);
+    localStorage.setItem(App.RECENT_KEY, JSON.stringify(App.state.recent));
+    App.renderComponentsLibrary(searchInput.value);
   }
 
-  html += Object.entries(groups).map(([category, items]) => {
-    const isExpanded = Boolean(query) || state.expandedCategories.has(category);
+  function renderComponentCard(item) {
+    const isFav = App.state.favorites.includes(item.type);
     return `
-      <div class="border border-[#E2E8F0] rounded-xl overflow-hidden bg-[#FFFFFF]">
+      <div
+        draggable="true"
+        data-component-type="${item.type}"
+        title="${App.escapeHtml(item.name)} (${App.escapeHtml(item.subcategory || item.category)}) — Drag or click to add"
+        class="component-card relative group bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] hover:border-[#60A5FA] rounded-xl p-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing transition duration-150 shadow-sm"
+      >
         <button
           type="button"
-          data-cat-toggle="${escapeHtml(category)}"
-          class="w-full px-2.5 py-2 flex items-center justify-between bg-[#F8FAFC] hover:bg-[#EFF6FF] transition text-left"
+          data-fav-type="${item.type}"
+          title="${isFav ? 'Remove from Favorites' : 'Add to Favorites'}"
+          class="fav-btn absolute top-1.5 right-1.5 p-0.5 rounded transition ${isFav ? 'text-amber-400 opacity-100' : 'text-[#CBD5E1] opacity-0 group-hover:opacity-100 hover:text-amber-400'}"
         >
-          <div class="flex items-center gap-1.5 min-w-0">
-            <svg class="w-3.5 h-3.5 text-[#64748B] shrink-0 transition-transform ${isExpanded ? 'rotate-90' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
-            <span class="text-[11px] font-semibold text-[#334155] truncate">${escapeHtml(category)}</span>
-          </div>
-          <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#FFFFFF] border border-[#E2E8F0] text-[#64748B] shrink-0">${items.length}</span>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
         </button>
-        ${isExpanded ? `<div class="p-2 grid grid-cols-2 gap-2 border-t border-[#E2E8F0]">${items.map(renderComponentCard).join('')}</div>` : ''}
+        <div class="w-9 h-9 rounded-lg bg-[#FFFFFF] border border-[#E2E8F0] flex items-center justify-center text-[#334155] group-hover:text-[#3B82F6] group-hover:scale-105 transition">
+          ${item.icon}
+        </div>
+        <span class="text-[11px] font-medium text-[#334155] group-hover:text-[#1E293B] text-center leading-tight line-clamp-1">${App.escapeHtml(item.name)}</span>
+        <span class="text-[9px] text-[#64748B] truncate max-w-full">${App.escapeHtml(item.subcategory || '')}</span>
       </div>
     `;
-  }).join('');
+  }
 
-  componentsContainer.innerHTML = html;
+  App.renderComponentsLibrary = function renderComponentsLibrary(filterText = '') {
+    const query = filterText.trim().toLowerCase();
+    const filtered = App.COMPONENT_CATALOG.filter(item =>
+      item.name.toLowerCase().includes(query) ||
+      item.category.toLowerCase().includes(query) ||
+      (item.subcategory && item.subcategory.toLowerCase().includes(query))
+    );
 
-  // Category accordion toggles & hover details
-  componentsContainer.querySelectorAll('[data-cat-toggle]').forEach(btn => {
-    const cat = btn.dataset.catToggle;
-    btn.addEventListener('click', () => {
-      hideHoverPopover(true);
-      if (state.expandedCategories.has(cat)) state.expandedCategories.delete(cat);
-      else state.expandedCategories.add(cat);
-      renderComponentsLibrary(searchInput.value);
-    });
-    btn.addEventListener('mouseenter', () => {
-      if (groups[cat]) showCategoryHoverDetails(btn, cat, groups[cat]);
-    });
-    btn.addEventListener('mouseleave', () => hideHoverPopover(false));
-  });
+    if (filtered.length === 0) {
+      componentsContainer.innerHTML = `
+        <div class="text-center py-8 px-3">
+          <p class="text-xs font-medium text-[#64748B]">No components match "${App.escapeHtml(filterText)}"</p>
+        </div>
+      `;
+      return;
+    }
 
-  // Favorite star buttons
-  componentsContainer.querySelectorAll('.fav-btn').forEach(btn => {
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      toggleFavorite(btn.dataset.favType);
-    });
-  });
+    let html = '';
 
-  // Attach drag, click & hover details handlers
-  componentsContainer.querySelectorAll('.component-card').forEach(card => {
-    const type = card.dataset.componentType;
-    const item = getCatalogItem(type);
-    card.addEventListener('mouseenter', () => showComponentHoverDetails(card, item));
-    card.addEventListener('mouseleave', () => hideHoverPopover(false));
-    card.addEventListener('dragstart', (e) => {
-      hideHoverPopover(true);
-      e.dataTransfer.setData('text/plain', type);
-      e.dataTransfer.effectAllowed = 'copy';
-    });
-    card.addEventListener('click', (e) => {
-      if (e.target.closest('.fav-btn')) return;
-      const offset = (state.objects.length % 5) * 0.35;
-      const obj = createSceneObject({
-        type,
-        position: { x: offset, y: 0, z: offset }
-      });
-      // Re-seat on y=0 if single mesh
-      if (obj.isMesh && obj.userData.baseSize) {
-        obj.position.y = obj.userData.baseSize.h / 2;
+    if (!query) {
+      const favItems = App.state.favorites.map(t => App.COMPONENT_CATALOG.find(c => c.type === t)).filter(Boolean);
+      if (favItems.length > 0) {
+        html += `
+          <div class="space-y-1.5 pb-2 border-b border-[#E2E8F0]">
+            <div class="flex items-center justify-between px-0.5">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-amber-600 flex items-center gap-1">★ Favorites</span>
+              <span class="text-[10px] text-[#64748B]">${favItems.length}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">${favItems.map(renderComponentCard).join('')}</div>
+          </div>
+        `;
       }
-      recordRecent(type);
-      showToast(`Added ${obj.name} to scene`, 'success');
+
+      const recentItems = App.state.recent.map(t => App.COMPONENT_CATALOG.find(c => c.type === t)).filter(Boolean);
+      if (recentItems.length > 0) {
+        html += `
+          <div class="space-y-1.5 pb-2 border-b border-[#E2E8F0]">
+            <div class="flex items-center justify-between px-0.5">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-[#3B82F6]">Recently Used</span>
+              <span class="text-[10px] text-[#64748B]">${recentItems.length}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">${recentItems.map(renderComponentCard).join('')}</div>
+          </div>
+        `;
+      }
+    }
+
+    const groups = {};
+    for (const item of filtered) {
+      if (!groups[item.category]) groups[item.category] = [];
+      groups[item.category].push(item);
+    }
+
+    html += Object.entries(groups).map(([category, items]) => {
+      const isExpanded = Boolean(query) || App.state.expandedCategories.has(category);
+      return `
+        <div class="border border-[#E2E8F0] rounded-xl overflow-hidden bg-[#FFFFFF]">
+          <button
+            type="button"
+            data-cat-toggle="${App.escapeHtml(category)}"
+            class="w-full px-2.5 py-2 flex items-center justify-between bg-[#F8FAFC] hover:bg-[#EFF6FF] transition text-left"
+          >
+            <div class="flex items-center gap-1.5 min-w-0">
+              <svg class="w-3.5 h-3.5 text-[#64748B] shrink-0 transition-transform ${isExpanded ? 'rotate-90' : ''}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              <span class="text-[11px] font-semibold text-[#334155] truncate">${App.escapeHtml(category)}</span>
+            </div>
+            <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#FFFFFF] border border-[#E2E8F0] text-[#64748B] shrink-0">${items.length}</span>
+          </button>
+          ${isExpanded ? `<div class="p-2 grid grid-cols-2 gap-2 border-t border-[#E2E8F0]">${items.map(renderComponentCard).join('')}</div>` : ''}
+        </div>
+      `;
+    }).join('');
+
+    componentsContainer.innerHTML = html;
+
+    componentsContainer.querySelectorAll('[data-cat-toggle]').forEach(btn => {
+      const cat = btn.dataset.catToggle;
+      btn.addEventListener('click', () => {
+        hideHoverPopover(true);
+        if (App.state.expandedCategories.has(cat)) App.state.expandedCategories.delete(cat);
+        else App.state.expandedCategories.add(cat);
+        App.renderComponentsLibrary(searchInput.value);
+      });
+      btn.addEventListener('mouseenter', () => {
+        if (groups[cat]) showCategoryHoverDetails(btn, cat, groups[cat]);
+      });
+      btn.addEventListener('mouseleave', () => hideHoverPopover(false));
     });
-  });
-}
 
-export function initLibraryPanel() {
-  componentsContainer.addEventListener('scroll', () => hideHoverPopover(true));
+    componentsContainer.querySelectorAll('.fav-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleFavorite(btn.dataset.favType);
+      });
+    });
 
-  document.getElementById('btn-expand-all').addEventListener('click', () => {
-    COMPONENT_CATALOG.forEach(c => state.expandedCategories.add(c.category));
-    renderComponentsLibrary(searchInput.value);
-  });
+    componentsContainer.querySelectorAll('.component-card').forEach(card => {
+      const type = card.dataset.componentType;
+      const item = App.getCatalogItem(type);
+      card.addEventListener('mouseenter', () => showComponentHoverDetails(card, item));
+      card.addEventListener('mouseleave', () => hideHoverPopover(false));
+      card.addEventListener('dragstart', (e) => {
+        hideHoverPopover(true);
+        e.dataTransfer.setData('text/plain', type);
+        e.dataTransfer.effectAllowed = 'copy';
+      });
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('.fav-btn')) return;
+        const offset = (App.state.objects.length % 5) * 0.35;
+        const obj = App.createSceneObject({
+          type,
+          position: { x: offset, z: offset }
+        });
+        recordRecent(type);
+        App.showToast(`Added ${obj.name} to scene`, 'success');
+      });
+    });
+  };
 
-  document.getElementById('btn-collapse-all').addEventListener('click', () => {
-    state.expandedCategories.clear();
-    renderComponentsLibrary(searchInput.value);
-  });
+  App.initLibraryPanel = function initLibraryPanel() {
+    const THREE = App.THREE;
+    const viewportWrapper = App.viewportWrapper;
 
-  searchInput.addEventListener('input', (e) => {
-    const val = e.target.value;
-    clearSearchBtn.classList.toggle('hidden', !val);
-    renderComponentsLibrary(val);
-  });
+    componentsContainer.addEventListener('scroll', () => hideHoverPopover(true));
 
-  clearSearchBtn.addEventListener('click', () => {
-    searchInput.value = '';
-    clearSearchBtn.classList.add('hidden');
-    renderComponentsLibrary('');
-  });
+    document.getElementById('btn-expand-all').addEventListener('click', () => {
+      App.COMPONENT_CATALOG.forEach(c => App.state.expandedCategories.add(c.category));
+      App.renderComponentsLibrary(searchInput.value);
+    });
 
-  // Canvas Drag & Drop onto Ground Plane (y = 0)
-  const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    document.getElementById('btn-collapse-all').addEventListener('click', () => {
+      App.state.expandedCategories.clear();
+      App.renderComponentsLibrary(searchInput.value);
+    });
 
-  viewportWrapper.addEventListener('dragover', (e) => {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'copy';
-    dropOverlay.classList.remove('hidden');
-    viewportWrapper.classList.add('canvas-drop-active');
-  });
+    searchInput.addEventListener('input', (e) => {
+      const val = e.target.value;
+      clearSearchBtn.classList.toggle('hidden', !val);
+      App.renderComponentsLibrary(val);
+    });
 
-  viewportWrapper.addEventListener('dragleave', (e) => {
-    if (!viewportWrapper.contains(e.relatedTarget)) {
+    clearSearchBtn.addEventListener('click', () => {
+      searchInput.value = '';
+      clearSearchBtn.classList.add('hidden');
+      App.renderComponentsLibrary('');
+    });
+
+    const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+
+    viewportWrapper.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'copy';
+      dropOverlay.classList.remove('hidden');
+      viewportWrapper.classList.add('canvas-drop-active');
+    });
+
+    viewportWrapper.addEventListener('dragleave', (e) => {
+      if (!viewportWrapper.contains(e.relatedTarget)) {
+        dropOverlay.classList.add('hidden');
+        viewportWrapper.classList.remove('canvas-drop-active');
+      }
+    });
+
+    viewportWrapper.addEventListener('drop', (e) => {
+      e.preventDefault();
       dropOverlay.classList.add('hidden');
       viewportWrapper.classList.remove('canvas-drop-active');
-    }
-  });
 
-  viewportWrapper.addEventListener('drop', (e) => {
-    e.preventDefault();
-    dropOverlay.classList.add('hidden');
-    viewportWrapper.classList.remove('canvas-drop-active');
+      const type = e.dataTransfer.getData('text/plain');
+      if (!type || !App.COMPONENT_CATALOG.some(c => c.type === type)) return;
 
-    const type = e.dataTransfer.getData('text/plain');
-    if (!type || !COMPONENT_CATALOG.some(c => c.type === type)) return;
+      const rect = App.renderer.domElement.getBoundingClientRect();
+      App.pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      App.pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
-    const rect = renderer.domElement.getBoundingClientRect();
-    pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      App.raycaster.setFromCamera(App.pointer, App.camera);
+      const dropPoint = new THREE.Vector3();
+      const hit = App.raycaster.ray.intersectPlane(groundPlane, dropPoint);
 
-    raycaster.setFromCamera(pointer, camera);
-    const dropPoint = new THREE.Vector3();
-    const hit = raycaster.ray.intersectPlane(groundPlane, dropPoint);
+      const posX = hit ? Math.max(-12, Math.min(12, dropPoint.x)) : 0;
+      const posZ = hit ? Math.max(-12, Math.min(12, dropPoint.z)) : 0;
 
-    const posX = hit ? Math.max(-12, Math.min(12, dropPoint.x)) : 0;
-    const posZ = hit ? Math.max(-12, Math.min(12, dropPoint.z)) : 0;
-
-    const obj = createSceneObject({
-      type,
-      position: {
-        x: state.snapEnabled ? Math.round(posX * 2) / 2 : Number(posX.toFixed(2)),
-        y: 0,
-        z: state.snapEnabled ? Math.round(posZ * 2) / 2 : Number(posZ.toFixed(2))
-      }
+      const obj = App.createSceneObject({
+        type,
+        position: {
+          x: App.state.snapEnabled ? Math.round(posX * 2) / 2 : Number(posX.toFixed(2)),
+          z: App.state.snapEnabled ? Math.round(posZ * 2) / 2 : Number(posZ.toFixed(2))
+        }
+      });
+      recordRecent(type);
+      App.showToast(`Dropped ${obj.name} onto workspace`, 'success');
     });
-    if (obj.isMesh && obj.userData.baseSize) {
-      obj.position.y = obj.userData.baseSize.h / 2;
-    }
-    recordRecent(type);
-    showToast(`Dropped ${obj.name} onto workspace`, 'success');
-  });
-}
+  };
+})();
