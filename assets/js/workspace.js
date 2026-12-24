@@ -14,6 +14,38 @@
     App.renderer.setSize(w, h);
   };
 
+  App.applySceneSettings = function applySceneSettings(nextSettings = {}) {
+    const THREE = App.THREE;
+    const s = Object.assign(App.state.sceneSettings, nextSettings);
+    if (App.scene && THREE) {
+      App.scene.background = new THREE.Color(s.background);
+      App.scene.fog = new THREE.Fog(s.background, 34, 85);
+    }
+    if (App.stageGroup) App.stageGroup.visible = Boolean(s.showPlatform);
+    if (App.ambientLight) App.ambientLight.intensity = Number(s.ambientIntensity);
+    if (App.dirLight) {
+      App.dirLight.intensity = Number(s.sunIntensity);
+      App.dirLight.castShadow = Boolean(s.shadows);
+    }
+    if (App.renderer) {
+      App.renderer.shadowMap.enabled = Boolean(s.shadows);
+    }
+  };
+
+  App.enableStudioEnvironment = function enableStudioEnvironment() {
+    const THREE = App.THREE;
+    if (!App.RoomEnvironment || !THREE?.PMREMGenerator || !App.renderer || !App.scene) return;
+    if (App.scene.environment) return;
+    try {
+      const pmremGenerator = new THREE.PMREMGenerator(App.renderer);
+      const envRT = pmremGenerator.fromScene(new App.RoomEnvironment(), 0.04);
+      App.scene.environment = envRT.texture;
+      pmremGenerator.dispose();
+    } catch {
+      // Optional environment reflections
+    }
+  };
+
   App.initWorkspace = function initWorkspace({ onTransformDragEnd, onTransformChange, onAnimateFrame } = {}) {
     const THREE = App.THREE;
     const OrbitControls = App.OrbitControls;
@@ -23,8 +55,8 @@
     const viewportWrapper = document.getElementById('viewport-wrapper');
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#F1F5F9');
-    scene.fog = new THREE.Fog('#F1F5F9', 34, 85);
+    scene.background = new THREE.Color(App.state.sceneSettings.background);
+    scene.fog = new THREE.Fog(App.state.sceneSettings.background, 34, 85);
 
     const camera = new THREE.PerspectiveCamera(
       45,
@@ -43,15 +75,27 @@
     renderer.toneMappingExposure = 1.05;
     canvasContainer.appendChild(renderer.domElement);
 
-    // 3-Point Studio Lighting for Bright Light Design Workspace
-    const ambientLight = new THREE.AmbientLight(0xffffff, 0.72);
+    // Procedural Studio PBR Environment Reflections
+    if (App.RoomEnvironment && THREE.PMREMGenerator) {
+      try {
+        const pmremGenerator = new THREE.PMREMGenerator(renderer);
+        const envRT = pmremGenerator.fromScene(new App.RoomEnvironment(), 0.04);
+        scene.environment = envRT.texture;
+        pmremGenerator.dispose();
+      } catch {
+        // Optional environment reflections
+      }
+    }
+
+    // 3-Point Studio Lighting
+    const ambientLight = new THREE.AmbientLight(0xffffff, App.state.sceneSettings.ambientIntensity);
     scene.add(ambientLight);
 
     const hemiLight = new THREE.HemisphereLight(0xffffff, 0xe2e8f0, 0.75);
     hemiLight.position.set(0, 20, 0);
     scene.add(hemiLight);
 
-    const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
+    const dirLight = new THREE.DirectionalLight(0xffffff, App.state.sceneSettings.sunIntensity);
     dirLight.position.set(9, 16, 11);
     dirLight.castShadow = true;
     dirLight.shadow.mapSize.width = 2048;
@@ -71,7 +115,7 @@
     fillLight.position.set(-10, 8, -9);
     scene.add(fillLight);
 
-    // White 3D Working Platform with Depth & Soft Studio Shadows (top surface at y = 0)
+    // White 3D Working Platform with Depth & Soft Studio Shadows
     const stageGroup = new THREE.Group();
 
     const deckGeo = new THREE.BoxGeometry(24, 0.14, 24);
@@ -108,6 +152,15 @@
 
     scene.add(stageGroup);
 
+    // Toggleable Floor Grid Overlay
+    let gridHelper = null;
+    if (THREE.GridHelper) {
+      gridHelper = new THREE.GridHelper(24, 24, 0x94a3b8, 0xe2e8f0);
+      gridHelper.position.y = 0.002;
+      gridHelper.visible = App.state.gridVisible;
+      scene.add(gridHelper);
+    }
+
     // OrbitControls
     const orbitControls = new OrbitControls(camera, renderer.domElement);
     orbitControls.target.set(0, 0.35, 0);
@@ -143,6 +196,10 @@
     App.renderer = renderer;
     App.orbitControls = orbitControls;
     App.transformControls = transformControls;
+    App.stageGroup = stageGroup;
+    App.gridHelper = gridHelper;
+    App.ambientLight = ambientLight;
+    App.dirLight = dirLight;
     App.raycaster = new THREE.Raycaster();
     App.pointer = new THREE.Vector2();
 
@@ -151,6 +208,8 @@
 
     function animate() {
       requestAnimationFrame(animate);
+      orbitControls.autoRotate = Boolean(App.state.turntableActive);
+      orbitControls.autoRotateSpeed = 2.4;
       orbitControls.update();
       if (onAnimateFrame) {
         onAnimateFrame();

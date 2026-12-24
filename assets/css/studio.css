@@ -1,0 +1,195 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Inter', system-ui, sans-serif;
+  background-color: #F8FAFC;
+  color: #334155;
+  overflow: hidden;
+  user-select: none;
+}
+
+input,
+textarea,
+select {
+  user-select: text;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F8FAFC;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
+
+/* Range slider styling */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  background: #E2E8F0;
+  height: 5px;
+  border-radius: 9999px;
+  outline: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #3B82F6;
+  cursor: pointer;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+  transition: transform 0.12s ease, background-color 0.12s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+  background: #60A5FA;
+}
+
+/* Color picker styling */
+input[type="color"] {
+  -webkit-appearance: none;
+  appearance: none;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="color"]::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+input[type="color"]::-webkit-color-swatch {
+  border: 1px solid #E2E8F0;
+  border-radius: 6px;
+}
+
+/* Number input spinner removal for clean CAD look */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+/* Drag-over canvas highlight */
+.canvas-drop-active {
+  box-shadow: inset 0 0 0 3px #60A5FA;
+}
+
+/* Marquee selection box */
+#marquee-box {
+  position: absolute;
+  border: 1.5px solid #3B82F6;
+  background: rgba(59, 130, 246, 0.14);
+  pointer-events: none;
+  z-index: 25;
+  border-radius: 3px;
+}
+
+/* Toast animation */
+@keyframes toastIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.toast-enter {
+  animation: toastIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* ==================== DARK STUDIO THEME ==================== */
+html[data-theme="dark"] body {
+  background-color: #0F172A;
+  color: #E2E8F0;
+}
+
+html[data-theme="dark"] header,
+html[data-theme="dark"] aside,
+html[data-theme="dark"] footer,
+html[data-theme="dark"] #left-collapsed-rail,
+html[data-theme="dark"] #right-collapsed-rail,
+html[data-theme="dark"] #scene-objects-panel > div:first-child,
+html[data-theme="dark"] #export-menu,
+html[data-theme="dark"] #context-menu,
+html[data-theme="dark"] #align-popover,
+html[data-theme="dark"] #library-hover-popover,
+html[data-theme="dark"] #command-palette-panel,
+html[data-theme="dark"] #load-modal > div,
+html[data-theme="dark"] #scene-settings-modal > div,
+html[data-theme="dark"] #array-modal > div,
+html[data-theme="dark"] #extrude-modal > div,
+html[data-theme="dark"] #text3d-modal > div,
+html[data-theme="dark"] #shortcuts-modal > div {
+  background-color: #1E293B !important;
+  color: #E2E8F0 !important;
+  border-color: #334155 !important;
+}
+
+html[data-theme="dark"] .bg-\[\#F8FAFC\],
+html[data-theme="dark"] .bg-\[\#F1F5F9\],
+html[data-theme="dark"] .bg-\[\#FFFFFF\],
+html[data-theme="dark"] .bg-\[\#FFFFFF\]\/95 {
+  background-color: #0F172A !important;
+  color: #E2E8F0 !important;
+}
+
+html[data-theme="dark"] .border-\[\#E2E8F0\] {
+  border-color: #334155 !important;
+}
+
+html[data-theme="dark"] .text-\[\#334155\] {
+  color: #E2E8F0 !important;
+}
+
+html[data-theme="dark"] .text-\[\#64748B\] {
+  color: #94A3B8 !important;
+}
+
+html[data-theme="dark"] .hover\:bg-\[\#EFF6FF\]:hover {
+  background-color: #334155 !important;
+}
+
+html[data-theme="dark"] input[type="text"],
+html[data-theme="dark"] input[type="number"],
+html[data-theme="dark"] select {
+  background-color: #0F172A !important;
+  color: #F1F5F9 !important;
+  border-color: #334155 !important;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-track {
+  background: #0F172A;
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: #475569;
+}

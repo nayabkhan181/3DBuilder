@@ -21,6 +21,19 @@
   };
 
   /**
+   * Safely write JSON data to localStorage, returning false on quota errors.
+   */
+  App.safeSetStorage = function safeSetStorage(key, value) {
+    try {
+      localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
+      return true;
+    } catch (err) {
+      App.showToast?.(`Storage full or unavailable: ${err.message}`, 'error');
+      return false;
+    }
+  };
+
+  /**
    * Escape HTML special characters for safe template insertion.
    */
   App.escapeHtml = function escapeHtml(str) {
@@ -36,6 +49,7 @@
    */
   App.showToast = function showToast(message, type = 'info') {
     const container = document.getElementById('toast-container');
+    if (!container) return;
     const colors = {
       success: 'border-[#22C55E]/40 bg-[#FFFFFF] text-[#334155]',
       error: 'border-[#EF4444]/40 bg-[#FFFFFF] text-[#EF4444]',

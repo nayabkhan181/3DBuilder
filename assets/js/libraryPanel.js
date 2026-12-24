@@ -106,13 +106,13 @@
     } else {
       App.state.favorites.unshift(type);
     }
-    localStorage.setItem(App.FAVORITES_KEY, JSON.stringify(App.state.favorites));
+    App.safeSetStorage(App.FAVORITES_KEY, App.state.favorites);
     App.renderComponentsLibrary(searchInput.value);
   }
 
   function recordRecent(type) {
     App.state.recent = [type, ...App.state.recent.filter(t => t !== type)].slice(0, 6);
-    localStorage.setItem(App.RECENT_KEY, JSON.stringify(App.state.recent));
+    App.safeSetStorage(App.RECENT_KEY, App.state.recent);
     App.renderComponentsLibrary(searchInput.value);
   }
 
@@ -142,15 +142,43 @@
     `;
   }
 
+  function renderMyPartCard(part) {
+    return `
+      <div
+        draggable="true"
+        data-mypart-id="${part.id}"
+        title="${App.escapeHtml(part.name)} — Custom reusable part"
+        class="mypart-card relative group bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] hover:border-[#60A5FA] rounded-xl p-2 flex flex-col items-center gap-1 cursor-grab active:cursor-grabbing transition duration-150 shadow-sm"
+      >
+        <button
+          type="button"
+          data-del-mypart="${part.id}"
+          title="Delete Custom Part"
+          class="del-mypart-btn absolute top-1 right-1 p-0.5 rounded text-[#CBD5E1] opacity-0 group-hover:opacity-100 hover:text-[#EF4444] transition"
+        >
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+        <div class="w-9 h-9 rounded-lg bg-[#FFFFFF] border border-[#E2E8F0] flex items-center justify-center text-[#3B82F6]">
+          ${App.ICONS.cube}
+        </div>
+        <span class="text-[11px] font-medium text-[#334155] text-center leading-tight line-clamp-1">${App.escapeHtml(part.name)}</span>
+        <span class="text-[9px] text-[#64748B]">Custom</span>
+      </div>
+    `;
+  }
+
   App.renderComponentsLibrary = function renderComponentsLibrary(filterText = '') {
     const query = filterText.trim().toLowerCase();
+    const myParts = (App.getCachedMyParts ? App.getCachedMyParts() : []).filter(p =>
+      !query || p.name.toLowerCase().includes(query) || 'my parts'.includes(query)
+    );
     const filtered = App.COMPONENT_CATALOG.filter(item =>
       item.name.toLowerCase().includes(query) ||
       item.category.toLowerCase().includes(query) ||
       (item.subcategory && item.subcategory.toLowerCase().includes(query))
     );
 
-    if (filtered.length === 0) {
+    if (filtered.length === 0 && myParts.length === 0) {
       componentsContainer.innerHTML = `
         <div class="text-center py-8 px-3">
           <p class="text-xs font-medium text-[#64748B]">No components match "${App.escapeHtml(filterText)}"</p>
@@ -160,6 +188,18 @@
     }
 
     let html = '';
+
+    if (myParts.length > 0) {
+      html += `
+        <div class="space-y-1.5 pb-2 border-b border-[#E2E8F0]">
+          <div class="flex items-center justify-between px-0.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-600">My Parts</span>
+            <span class="text-[10px] text-[#64748B]">${myParts.length}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">${myParts.map(renderMyPartCard).join('')}</div>
+        </div>
+      `;
+    }
 
     if (!query) {
       const favItems = App.state.favorites.map(t => App.COMPONENT_CATALOG.find(c => c.type === t)).filter(Boolean);
@@ -238,6 +278,36 @@
       });
     });
 
+    componentsContainer.querySelectorAll('.del-mypart-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const next = App.getCachedMyParts().filter(p => p.id !== btn.dataset.delMypart);
+        App.saveCachedMyParts(next);
+        App.renderComponentsLibrary(searchInput.value);
+        App.showToast('Removed custom part', 'info');
+      });
+    });
+
+    componentsContainer.querySelectorAll('.mypart-card').forEach(card => {
+      const pid = card.dataset.mypartId;
+      card.addEventListener('dragstart', (e) => {
+        hideHoverPopover(true);
+        e.dataTransfer.setData('text/plain', `mypart:${pid}`);
+        e.dataTransfer.effectAllowed = 'copy';
+      });
+      card.addEventListener('click', (e) => {
+        if (e.target.closest('.del-mypart-btn')) return;
+        const part = App.getCachedMyParts().find(p => p.id === pid);
+        if (!part) return;
+        const clone = JSON.parse(JSON.stringify(part.data));
+        App.reassignCloneIds(clone);
+        const offset = (App.state.objects.length % 5) * 0.35;
+        clone.position = { x: offset, z: offset };
+        const obj = App.createSceneObject(clone);
+        App.showToast(`Added "${obj.name}"`, 'success');
+      });
+    });
+
     componentsContainer.querySelectorAll('.component-card').forEach(card => {
       const type = card.dataset.componentType;
       const item = App.getCatalogItem(type);
@@ -310,29 +380,65 @@
       dropOverlay.classList.add('hidden');
       viewportWrapper.classList.remove('canvas-drop-active');
 
-      const type = e.dataTransfer.getData('text/plain');
-      if (!type || !App.COMPONENT_CATALOG.some(c => c.type === type)) return;
+      const payload = e.dataTransfer.getData('text/plain');
+      if (!payload) return;
 
       const rect = App.renderer.domElement.getBoundingClientRect();
       App.pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       App.pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-
       App.raycaster.setFromCamera(App.pointer, App.camera);
-      const dropPoint = new THREE.Vector3();
-      const hit = App.raycaster.ray.intersectPlane(groundPlane, dropPoint);
 
-      const posX = hit ? Math.max(-12, Math.min(12, dropPoint.x)) : 0;
-      const posZ = hit ? Math.max(-12, Math.min(12, dropPoint.z)) : 0;
+      // Smart Surface Stacking: raycast against visible scene objects first
+      let surfaceHit = null;
+      if (App.state.surfaceSnap) {
+        const visibleObjs = App.state.objects.filter(o => o.visible);
+        const hits = App.raycaster.intersectObjects(visibleObjs, true);
+        if (hits.length > 0) surfaceHit = hits[0].point;
+      }
 
-      const obj = App.createSceneObject({
-        type,
-        position: {
-          x: App.state.snapEnabled ? Math.round(posX * 2) / 2 : Number(posX.toFixed(2)),
-          z: App.state.snapEnabled ? Math.round(posZ * 2) / 2 : Number(posZ.toFixed(2))
+      let dropPoint = surfaceHit;
+      if (!dropPoint) {
+        const pt = new THREE.Vector3();
+        if (App.raycaster.ray.intersectPlane(groundPlane, pt)) dropPoint = pt;
+      }
+
+      const posX = dropPoint ? Math.max(-12, Math.min(12, dropPoint.x)) : 0;
+      const posZ = dropPoint ? Math.max(-12, Math.min(12, dropPoint.z)) : 0;
+      const snapX = App.state.snapEnabled ? Math.round(posX * 2) / 2 : Number(posX.toFixed(2));
+      const snapZ = App.state.snapEnabled ? Math.round(posZ * 2) / 2 : Number(posZ.toFixed(2));
+
+      let created = null;
+      if (payload.startsWith('mypart:')) {
+        const pid = payload.slice('mypart:'.length);
+        const part = App.getCachedMyParts().find(p => p.id === pid);
+        if (!part) return;
+        const clone = JSON.parse(JSON.stringify(part.data));
+        App.reassignCloneIds(clone);
+        clone.position = { x: snapX, z: snapZ };
+        created = App.createSceneObject(clone);
+      } else {
+        if (!App.COMPONENT_CATALOG.some(c => c.type === payload)) return;
+        created = App.createSceneObject({
+          type: payload,
+          position: { x: snapX, z: snapZ }
+        });
+        recordRecent(payload);
+      }
+
+      if (created && surfaceHit) {
+        created.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(created);
+        if (!box.isEmpty()) {
+          created.position.y += (surfaceHit.y - box.min.y);
+          App.updateSelectionBox();
+          App.syncPropertiesPanel();
+          App.pushHistory();
         }
-      });
-      recordRecent(type);
-      App.showToast(`Dropped ${obj.name} onto workspace`, 'success');
+      }
+
+      if (created) {
+        App.showToast(`Dropped ${created.name} onto workspace`, 'success');
+      }
     });
   };
 })();

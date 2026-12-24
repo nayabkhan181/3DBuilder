@@ -18,123 +18,7 @@
   <script src="assets/js/tailwind-config.js"></script>
 
   <!-- Custom Studio Light Theme Styles -->
-  <style>
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      font-family: 'Inter', system-ui, sans-serif;
-      background-color: #F8FAFC;
-      color: #334155;
-      overflow: hidden;
-      user-select: none;
-    }
-
-    input,
-    textarea,
-    select {
-      user-select: text;
-    }
-
-    /* Custom subtle light scrollbars */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-
-    ::-webkit-scrollbar-track {
-      background: #F8FAFC;
-    }
-
-    ::-webkit-scrollbar-thumb {
-      background: #CBD5E1;
-      border-radius: 9999px;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-      background: #94A3B8;
-    }
-
-    /* Range slider styling */
-    input[type="range"] {
-      -webkit-appearance: none;
-      appearance: none;
-      background: #E2E8F0;
-      height: 5px;
-      border-radius: 9999px;
-      outline: none;
-    }
-
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #3B82F6;
-      cursor: pointer;
-      border: 2px solid #FFFFFF;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
-      transition: transform 0.12s ease, background-color 0.12s ease;
-    }
-
-    input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.15);
-      background: #60A5FA;
-    }
-
-    /* Color picker styling */
-    input[type="color"] {
-      -webkit-appearance: none;
-      border: none;
-      padding: 0;
-      background: transparent;
-      cursor: pointer;
-    }
-
-    input[type="color"]::-webkit-color-swatch-wrapper {
-      padding: 0;
-    }
-
-    input[type="color"]::-webkit-color-swatch {
-      border: 1px solid #E2E8F0;
-      border-radius: 6px;
-    }
-
-    /* Number input spinner removal for clean CAD look */
-    input[type="number"]::-webkit-inner-spin-button,
-    input[type="number"]::-webkit-outer-spin-button {
-      -webkit-appearance: none;
-      margin: 0;
-    }
-
-    input[type="number"] {
-      -moz-appearance: textfield;
-    }
-
-    /* Drag-over canvas highlight */
-    .canvas-drop-active {
-      box-shadow: inset 0 0 0 3px #60A5FA;
-    }
-
-    /* Toast animation */
-    @keyframes toastIn {
-      from {
-        opacity: 0;
-        transform: translateY(10px) scale(0.96);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    .toast-enter {
-      animation: toastIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-  </style>
+  <link rel="stylesheet" href="assets/css/studio.css" />
 
   <!-- Three.js Import Map -->
   <script type="importmap">
@@ -249,9 +133,40 @@
 
     <div class="h-6 w-px bg-[#E2E8F0] shrink-0"></div>
 
-    <!-- 10–11. Import Model & Export Model -->
-    <div class="flex items-center gap-2 shrink-0">
-      <button id="btn-import-json" title="Import JSON Model"
+    <!-- 10–11. Studio Tools, Import, Export & Settings -->
+    <div class="flex items-center gap-1.5 shrink-0">
+      <button id="btn-command-palette" title="Command Palette (Ctrl+K)"
+        class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition">
+        <svg class="w-3.5 h-3.5 text-[#3B82F6] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8" /><line x1="21" y1="21" x2="16.65" y2="16.65" />
+        </svg>
+        <span class="hidden xl:inline">Commands</span>
+        <kbd class="hidden xl:inline text-[10px] font-mono px-1 rounded bg-[#FFFFFF] border border-[#E2E8F0] text-[#64748B]">Ctrl+K</kbd>
+      </button>
+      <button id="btn-turntable" title="Turntable Presentation Mode"
+        class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition">
+        <svg class="w-3.5 h-3.5 text-[#8B5CF6] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="5 3 19 12 5 21 5 3" />
+        </svg>
+        <span class="hidden lg:inline">Present</span>
+      </button>
+      <button id="btn-scene-settings" title="Scene & Lighting Settings"
+        class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition">
+        <svg class="w-4 h-4 text-[#64748B] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="4" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+        </svg>
+        <span class="hidden lg:inline">Scene</span>
+      </button>
+      <button id="btn-theme-toggle" title="Toggle Light / Dark Theme"
+        class="h-8 w-8 shrink-0 flex items-center justify-center rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+        </svg>
+      </button>
+      <button id="btn-shortcuts-help" title="Keyboard Shortcuts (?)"
+        class="h-8 w-8 shrink-0 flex items-center justify-center rounded-lg text-xs font-bold bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#64748B] transition">?</button>
+      <button id="btn-import-json" title="Import JSON, GLB, GLTF, STL, or OBJ"
         class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-2.5 rounded-lg text-xs font-medium bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition">
         <svg class="w-4 h-4 text-[#64748B] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -259,9 +174,9 @@
           <polyline points="17 8 12 3 7 8" />
           <line x1="12" y1="3" x2="12" y2="15" />
         </svg>
-        <span>Import Model</span>
+        <span>Import</span>
       </button>
-      <button id="btn-export" title="Export Model as JSON"
+      <button id="btn-export" title="Export Model (JSON, GLB, STL, OBJ, PNG)"
         class="h-8 shrink-0 whitespace-nowrap flex items-center gap-1.5 px-3 rounded-lg text-xs font-semibold bg-[#3B82F6] hover:bg-[#2563EB] text-white shadow-sm transition">
         <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
           stroke-linecap="round" stroke-linejoin="round">
@@ -269,11 +184,35 @@
           <polyline points="7 10 12 15 17 10" />
           <line x1="12" y1="15" x2="12" y2="3" />
         </svg>
-        <span>Export Model</span>
+        <span>Export</span>
+        <svg class="w-3 h-3 shrink-0 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
       </button>
-      <input id="json-file-input" type="file" accept=".json,application/json" class="hidden" />
+      <input id="json-file-input" type="file" accept=".json,.glb,.gltf,.stl,.obj,application/json" class="hidden" />
     </div>
   </header>
+
+  <!-- Floating Export Dropdown Menu -->
+  <div id="export-menu"
+    class="hidden fixed top-14 right-4 z-50 w-48 bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl shadow-xl p-1.5 space-y-0.5">
+    <button id="btn-export-json" class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-[#334155] hover:bg-[#EFF6FF] flex items-center justify-between transition">
+      <span>JSON Project</span><span class="text-[10px] font-mono text-[#64748B]">.json</span>
+    </button>
+    <button id="btn-export-glb" class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-[#334155] hover:bg-[#EFF6FF] flex items-center justify-between transition">
+      <span>3D Model (GLB)</span><span class="text-[10px] font-mono text-[#64748B]">.glb</span>
+    </button>
+    <button id="btn-export-stl" class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-[#334155] hover:bg-[#EFF6FF] flex items-center justify-between transition">
+      <span>3D Print (STL)</span><span class="text-[10px] font-mono text-[#64748B]">.stl</span>
+    </button>
+    <button id="btn-export-obj" class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-[#334155] hover:bg-[#EFF6FF] flex items-center justify-between transition">
+      <span>Wavefront OBJ</span><span class="text-[10px] font-mono text-[#64748B]">.obj</span>
+    </button>
+    <div class="h-px bg-[#E2E8F0] my-1"></div>
+    <button id="btn-export-png" class="w-full text-left px-3 py-2 rounded-lg text-xs font-medium text-[#3B82F6] hover:bg-[#EFF6FF] flex items-center justify-between transition">
+      <span>Viewport Render</span><span class="text-[10px] font-mono text-[#64748B]">.png</span>
+    </button>
+  </div>
 
   <!-- ==================== MAIN 3-PANEL WORKSPACE ==================== -->
   <div class="flex-1 flex min-h-0 overflow-hidden bg-[#F8FAFC]">
@@ -416,16 +355,73 @@
             </svg>
             <span class="hidden md:inline">Snap</span>
           </button>
+          <button id="btn-surface-snap" title="Place Dragged Components on Existing Surfaces"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#334155] hover:bg-[#EFF6FF] transition flex items-center gap-1">
+            <span class="hidden md:inline">Surface</span>
+          </button>
+          <button id="btn-toggle-grid" title="Toggle Floor Grid"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#334155] hover:bg-[#EFF6FF] transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="1" />
+              <line x1="3" y1="9" x2="21" y2="9" />
+              <line x1="3" y1="15" x2="21" y2="15" />
+              <line x1="9" y1="3" x2="9" y2="21" />
+              <line x1="15" y1="3" x2="15" y2="21" />
+            </svg>
+            <span class="hidden md:inline">Grid</span>
+          </button>
+          <button id="btn-toggle-space" title="Toggle World / Local Transform Space"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#334155] hover:bg-[#EFF6FF] transition flex items-center gap-1">
+            <span class="hidden md:inline">World</span>
+          </button>
+          <button id="btn-measure-tool" title="Ruler Measurement Tool (M)"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#334155] hover:bg-[#EFF6FF] transition flex items-center gap-1">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21.3 8.7 8.7 21.3c-1 1-2.5 1-3.4 0l-2.6-2.6c-1-1-1-2.5 0-3.4L15.3 2.7c1-1 2.5-1 3.4 0l2.6 2.6c1 1 1 2.5 0 3.4Z" />
+              <path d="m7.5 10.5 2 2" /><path d="m10.5 7.5 2 2" /><path d="m13.5 4.5 2 2" /><path d="m4.5 13.5 2 2" />
+            </svg>
+            <span class="hidden md:inline">Ruler</span>
+          </button>
           <button id="btn-reset-camera" title="Reset Camera View"
             class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-[#334155] hover:bg-[#EFF6FF] transition flex items-center gap-1">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
               <path d="M3 3v5h5" />
             </svg>
-            <span class="hidden md:inline">Reset View</span>
+            <span class="hidden md:inline">Reset</span>
           </button>
         </div>
+
+        <div
+          class="bg-[#FFFFFF]/95 backdrop-blur-md border border-[#E2E8F0] rounded-xl p-1 hidden lg:flex items-center gap-0.5 shadow-sm">
+          <button data-camera-view="iso" title="Isometric View" class="px-2 py-1.5 rounded-lg text-[11px] font-medium text-[#334155] hover:bg-[#EFF6FF] transition">Iso</button>
+          <button data-camera-view="top" title="Top View" class="px-2 py-1.5 rounded-lg text-[11px] font-medium text-[#334155] hover:bg-[#EFF6FF] transition">Top</button>
+          <button data-camera-view="front" title="Front View" class="px-2 py-1.5 rounded-lg text-[11px] font-medium text-[#334155] hover:bg-[#EFF6FF] transition">Front</button>
+          <button data-camera-view="side" title="Side View" class="px-2 py-1.5 rounded-lg text-[11px] font-medium text-[#334155] hover:bg-[#EFF6FF] transition">Side</button>
+        </div>
       </div>
+
+      <!-- Group Isolation Banner -->
+      <div id="isolation-banner"
+        class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-20 bg-[#FFFFFF] border border-[#3B82F6] rounded-full px-4 py-1.5 shadow-lg flex items-center gap-3 text-xs">
+        <span class="font-medium text-[#334155]">Editing Group: <strong id="isolation-group-name" class="text-[#3B82F6]"></strong></span>
+        <button id="btn-exit-isolation" class="px-2 py-0.5 rounded-full bg-[#3B82F6] text-white text-[11px] font-medium hover:bg-[#2563EB]">Exit (Esc)</button>
+      </div>
+
+      <!-- Turntable Presentation Banner -->
+      <div id="turntable-banner"
+        class="hidden absolute bottom-6 left-1/2 -translate-x-1/2 z-20 bg-[#FFFFFF] border border-[#E2E8F0] rounded-full px-4 py-2 shadow-xl flex items-center gap-3 text-xs">
+        <span class="font-semibold text-[#334155]">Turntable Presentation</span>
+        <button id="btn-turntable-snapshot" class="px-2.5 py-1 rounded-full bg-[#3B82F6] text-white font-medium hover:bg-[#2563EB]">PNG Snapshot</button>
+        <button id="btn-exit-turntable" class="px-2.5 py-1 rounded-full bg-[#F1F5F9] text-[#334155] font-medium hover:bg-[#EFF6FF]">Exit (Esc)</button>
+      </div>
+
+      <!-- Ruler Measurement Readout -->
+      <div id="measure-readout"
+        class="hidden absolute bottom-4 left-4 z-20 bg-[#FFFFFF] border border-[#3B82F6] rounded-xl px-3 py-1.5 shadow-md text-xs font-mono text-[#1D4ED8]"></div>
+
+      <!-- Marquee Selection Rectangle -->
+      <div id="marquee-box" class="hidden"></div>
 
       <!-- Drop Overlay Hint -->
       <div id="drop-overlay"
@@ -516,7 +512,7 @@
                 <span>Group</span>
               </button>
               <button id="btn-ungroup" title="Ungroup Selected Group (Ctrl+Shift+G)" disabled
-                class="col-span-2 flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
+                class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
                 <svg class="w-3.5 h-3.5 text-[#64748B] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                   stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                   <rect x="3" y="3" width="7" height="7" rx="1" />
@@ -525,6 +521,80 @@
                 </svg>
                 <span>Ungroup</span>
               </button>
+              <button id="btn-focus-object" title="Focus Camera on Selection (F)" disabled
+                class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
+                <svg class="w-3.5 h-3.5 text-[#3B82F6] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2" />
+                </svg>
+                <span>Focus</span>
+              </button>
+              <button id="btn-drop-floor" title="Seat Object Flush on Floor (y = 0)" disabled
+                class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
+                <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="3" x2="12" y2="16" />
+                  <polyline points="8 12 12 16 16 12" />
+                  <line x1="4" y1="20" x2="20" y2="20" />
+                </svg>
+                <span>Drop Floor</span>
+              </button>
+              <div class="relative">
+                <button id="btn-align-menu" title="Align & Distribute Selection" disabled
+                  class="w-full flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
+                  <span>Align / Dist</span>
+                  <svg class="w-3 h-3 text-[#64748B]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+                <div id="align-popover" class="hidden absolute right-0 top-9 z-40 w-52 bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl shadow-xl p-2 space-y-1.5 text-[11px]">
+                  <div class="font-semibold text-[10px] uppercase text-[#64748B]">Align X / Y / Z</div>
+                  <div class="grid grid-cols-3 gap-1">
+                    <button data-align="x:min" class="px-1.5 py-1 rounded bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0]">X Min</button>
+                    <button data-align="x:center" class="px-1.5 py-1 rounded bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0]">X Ctr</button>
+                    <button data-align="x:max" class="px-1.5 py-1 rounded bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0]">X Max</button>
+                    <button data-align="y:min" class="px-1.5 py-1 rounded bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0]">Y Min</button>
+                    <button data-align="y:center" class="px-1.5 py-1 rounded bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0]">Y Ctr</button>
+                    <button data-align="y:max" class="px-1.5 py-1 rounded bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0]">Y Max</button>
+                    <button data-align="z:min" class="px-1.5 py-1 rounded bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0]">Z Min</button>
+                    <button data-align="z:center" class="px-1.5 py-1 rounded bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0]">Z Ctr</button>
+                    <button data-align="z:max" class="px-1.5 py-1 rounded bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0]">Z Max</button>
+                  </div>
+                  <div class="font-semibold text-[10px] uppercase text-[#64748B] pt-1">Distribute (3+)</div>
+                  <div class="grid grid-cols-3 gap-1">
+                    <button data-distribute="x" class="px-1.5 py-1 rounded bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0]">Dist X</button>
+                    <button data-distribute="y" class="px-1.5 py-1 rounded bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0]">Dist Y</button>
+                    <button data-distribute="z" class="px-1.5 py-1 rounded bg-[#F8FAFC] hover:bg-[#EFF6FF] border border-[#E2E8F0]">Dist Z</button>
+                  </div>
+                </div>
+              </div>
+              <button id="btn-mirror-x" title="Flip Selected on X" disabled
+                class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
+                <span>Mirror X</span>
+              </button>
+              <button id="btn-mirror-copy-x" title="Create Mirrored Copy Across X" disabled
+                class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
+                <span>Mirror Copy</span>
+              </button>
+              <button id="btn-array-open" title="Generate Linear, Radial, or Grid Pattern" disabled
+                class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">
+                <span>Array...</span>
+              </button>
+              <button id="btn-save-my-part" title="Save Selection as Reusable Custom Part" disabled
+                class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-emerald-700 disabled:opacity-40 disabled:pointer-events-none transition">
+                <span>Save Part</span>
+              </button>
+            </div>
+
+            <!-- Boolean CSG & Shape Creation -->
+            <div class="pt-2 border-t border-[#E2E8F0] space-y-1.5">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-[#64748B]">Booleans &amp; Creators</div>
+              <div class="grid grid-cols-3 gap-1">
+                <button id="btn-bool-union" title="Combine 2+ Objects (Union)" disabled class="px-2 py-1 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">Union</button>
+                <button id="btn-bool-sub" title="Subtract Secondary/Hole Objects" disabled class="px-2 py-1 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">Subtract</button>
+                <button id="btn-bool-int" title="Intersect Overlapping Volumes" disabled class="px-2 py-1 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] disabled:opacity-40 disabled:pointer-events-none transition">Intersect</button>
+              </div>
+              <div class="grid grid-cols-2 gap-1.5 pt-0.5">
+                <button id="btn-extrude-open" title="Draw 2D Profile & Extrude/Revolve" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#3B82F6] transition">+ 2D Extrude</button>
+                <button id="btn-text3d-open" title="Create 3D Extruded Text" class="px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#3B82F6] transition">+ 3D Text</button>
+              </div>
             </div>
           </div>
 
@@ -714,6 +784,8 @@
                   <option value="matte">Matte (Clay / Chalk)</option>
                   <option value="glossy">Glossy (Plastic / Lacquer)</option>
                   <option value="metallic">Metallic (Brushed Metal)</option>
+                  <option value="glass">Glass (Transparent)</option>
+                  <option value="neon">Neon Glow</option>
                 </select>
               </div>
 
@@ -743,12 +815,60 @@
                 <input id="prop-opacity" type="range" min="0.1" max="1" step="0.05" value="1" class="w-full" />
               </div>
 
-              <!-- Wireframe Toggle -->
+              <!-- Wireframe & Hole Toggles -->
               <label class="flex items-center justify-between pt-1 cursor-pointer">
                 <span class="text-xs text-[#334155]">Wireframe Mode</span>
                 <input id="prop-wireframe" type="checkbox"
                   class="rounded border-[#E2E8F0] bg-[#FFFFFF] text-[#3B82F6] focus:ring-0" />
               </label>
+              <label class="flex items-center justify-between pt-1 cursor-pointer">
+                <span class="text-xs text-[#EF4444] font-medium">Boolean Hole (Subtract)</span>
+                <input id="prop-is-hole" type="checkbox"
+                  class="rounded border-[#E2E8F0] bg-[#FFFFFF] text-[#EF4444] focus:ring-0" />
+              </label>
+
+              <!-- Emissive Glow -->
+              <div class="pt-2 border-t border-[#E2E8F0] space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] text-[#64748B]">Emissive Glow</span>
+                  <div class="flex items-center gap-2">
+                    <input id="prop-emissive-color" type="color" value="#000000" class="w-6 h-6 rounded" />
+                    <span id="prop-emissive-intensity-val" class="font-mono text-[11px] text-[#334155]">0.00</span>
+                  </div>
+                </div>
+                <input id="prop-emissive-intensity" type="range" min="0" max="2" step="0.05" value="0" class="w-full" />
+              </div>
+
+              <!-- Surface Texture -->
+              <div class="pt-2 border-t border-[#E2E8F0] space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] text-[#64748B]">Surface Texture</span>
+                  <button id="btn-clear-texture" type="button" class="hidden text-[10px] font-medium text-[#EF4444] hover:underline">Clear</button>
+                </div>
+                <select id="prop-texture-preset"
+                  class="w-full bg-[#FFFFFF] border border-[#E2E8F0] focus:border-[#3B82F6] rounded-lg px-2.5 py-1.5 text-xs text-[#334155] outline-none">
+                  <option value="none">None (Solid Color)</option>
+                  <option value="wood">Wood Grain</option>
+                  <option value="brick">Brick Wall</option>
+                  <option value="concrete">Concrete</option>
+                  <option value="metal">Brushed Metal</option>
+                  <option value="marble">Marble</option>
+                  <option value="checker">Checkerboard</option>
+                  <option value="grid">CAD Grid</option>
+                  <option value="carbon">Carbon Fiber</option>
+                  <option value="custom">Custom Image</option>
+                </select>
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="text-[#64748B]">Texture Repeat</span>
+                  <span id="prop-texture-repeat-val" class="font-mono text-[#334155]">1x</span>
+                </div>
+                <input id="prop-texture-repeat" type="range" min="1" max="8" step="1" value="1" class="w-full" />
+                <button id="btn-upload-texture" type="button"
+                  class="w-full px-2.5 py-1.5 rounded-lg text-[11px] font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition">
+                  Upload Custom Texture Image
+                </button>
+                <input id="prop-texture-file" type="file" accept="image/*" class="hidden" />
+              </div>
             </div>
 
             <!-- 8. Advanced Settings -->
@@ -781,15 +901,15 @@
     </aside>
   </div>
 
-  <!-- ==================== LOAD / MANAGE MODELS MODAL ==================== -->
+  <!-- ==================== LOAD / TEMPLATES MODAL ==================== -->
   <div id="load-modal"
     class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4">
     <div
       class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl w-full max-w-xl shadow-2xl overflow-hidden flex flex-col max-h-[82vh]">
       <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
         <div>
-          <h3 class="text-base font-semibold text-[#334155]">Saved 3D Models</h3>
-          <p class="text-xs text-[#64748B] mt-0.5">Load, rename, duplicate, or manage your LocalStorage projects</p>
+          <h3 class="text-base font-semibold text-[#334155]">Projects &amp; Starter Templates</h3>
+          <p class="text-xs text-[#64748B] mt-0.5">Load saved projects or start from a curated 3D template</p>
         </div>
         <button id="close-load-modal"
           class="p-1.5 rounded-lg text-[#64748B] hover:text-[#334155] hover:bg-[#EFF6FF] transition">
@@ -800,9 +920,13 @@
         </button>
       </div>
 
-      <div id="saved-projects-list" class="flex-1 overflow-y-auto p-4 space-y-2.5">
-        <!-- Populated dynamically -->
+      <div class="px-5 pt-3 flex items-center gap-2 border-b border-[#E2E8F0] pb-2.5">
+        <button id="tab-saved-projects" class="px-3 py-1 rounded-lg text-xs font-medium bg-[#3B82F6] text-white transition">Saved Projects</button>
+        <button id="tab-templates" class="px-3 py-1 rounded-lg text-xs font-medium bg-[#F1F5F9] text-[#334155] hover:bg-[#EFF6FF] transition">Starter Templates</button>
       </div>
+
+      <div id="saved-projects-list" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+      <div id="templates-list" class="hidden flex-1 overflow-y-auto p-4 space-y-2.5"></div>
 
       <div class="px-5 py-3.5 border-t border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-between">
         <button id="modal-import-json"
@@ -823,31 +947,274 @@
     </div>
   </div>
 
+  <!-- ==================== SCENE & LIGHTING SETTINGS MODAL ==================== -->
+  <div id="scene-settings-modal"
+    class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-semibold text-[#334155]">Scene &amp; Lighting</h3>
+          <p class="text-xs text-[#64748B] mt-0.5">Customize workspace background, stage, and studio lighting</p>
+        </div>
+        <button id="close-scene-settings" class="p-1.5 rounded-lg text-[#64748B] hover:text-[#334155] hover:bg-[#EFF6FF] transition">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-medium text-[#334155]">Background Color</span>
+          <input id="scene-bg-color" type="color" value="#F1F5F9" class="w-8 h-8 rounded-lg" />
+        </div>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span class="text-xs font-medium text-[#334155]">Show Working Platform</span>
+          <input id="scene-show-platform" type="checkbox" checked class="rounded border-[#E2E8F0] text-[#3B82F6]" />
+        </label>
+        <label class="flex items-center justify-between cursor-pointer">
+          <span class="text-xs font-medium text-[#334155]">Studio Shadows</span>
+          <input id="scene-shadows" type="checkbox" checked class="rounded border-[#E2E8F0] text-[#3B82F6]" />
+        </label>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-medium text-[#334155]">Ambient Light</span>
+            <span id="scene-ambient-val" class="font-mono text-[#64748B]">0.72</span>
+          </div>
+          <input id="scene-ambient" type="range" min="0" max="2" step="0.05" value="0.72" class="w-full" />
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-medium text-[#334155]">Sun Light</span>
+            <span id="scene-sun-val" class="font-mono text-[#64748B]">1.15</span>
+          </div>
+          <input id="scene-sun" type="range" min="0" max="3" step="0.05" value="1.15" class="w-full" />
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-[#E2E8F0] bg-[#F8FAFC] flex justify-end">
+        <button id="btn-reset-scene-settings" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#FFFFFF] hover:bg-[#EFF6FF] border border-[#E2E8F0] text-[#334155] transition">
+          Reset Defaults
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ARRAY GENERATOR MODAL ==================== -->
+  <div id="array-modal" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-[#334155]">Array / Pattern Generator</h3>
+        <button id="close-array-modal" class="p-1 rounded-lg text-[#64748B] hover:bg-[#EFF6FF]">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div>
+          <label class="text-[11px] font-medium text-[#64748B] block mb-1">Pattern Type</label>
+          <select id="array-type" class="w-full bg-[#FFFFFF] border border-[#E2E8F0] rounded-lg px-2.5 py-1.5">
+            <option value="linear">Linear Array</option>
+            <option value="radial">Radial / Circular Array</option>
+            <option value="grid">2D Grid Array</option>
+          </select>
+        </div>
+        <div id="array-linear-fields" class="space-y-2">
+          <div><label class="text-[11px] text-[#64748B]">Count</label><input id="array-count" type="number" min="2" max="24" value="4" class="w-full border border-[#E2E8F0] rounded-lg px-2.5 py-1" /></div>
+          <div class="grid grid-cols-3 gap-2">
+            <div><label class="text-[10px] text-[#64748B]">Step X</label><input id="array-dx" type="number" step="0.25" value="1.5" class="w-full border border-[#E2E8F0] rounded-lg px-2 py-1" /></div>
+            <div><label class="text-[10px] text-[#64748B]">Step Y</label><input id="array-dy" type="number" step="0.25" value="0" class="w-full border border-[#E2E8F0] rounded-lg px-2 py-1" /></div>
+            <div><label class="text-[10px] text-[#64748B]">Step Z</label><input id="array-dz" type="number" step="0.25" value="0" class="w-full border border-[#E2E8F0] rounded-lg px-2 py-1" /></div>
+          </div>
+        </div>
+        <div id="array-radial-fields" class="hidden space-y-2">
+          <div class="grid grid-cols-3 gap-2">
+            <div><label class="text-[10px] text-[#64748B]">Count</label><input id="array-radial-count" type="number" min="2" max="32" value="6" class="w-full border border-[#E2E8F0] rounded-lg px-2 py-1" /></div>
+            <div><label class="text-[10px] text-[#64748B]">Radius</label><input id="array-radial-radius" type="number" step="0.25" value="2" class="w-full border border-[#E2E8F0] rounded-lg px-2 py-1" /></div>
+            <div><label class="text-[10px] text-[#64748B]">Angle°</label><input id="array-radial-angle" type="number" step="15" value="360" class="w-full border border-[#E2E8F0] rounded-lg px-2 py-1" /></div>
+          </div>
+          <label class="flex items-center gap-2 cursor-pointer"><input id="array-radial-rotate" type="checkbox" checked /><span>Rotate copies around center</span></label>
+        </div>
+        <div id="array-grid-fields" class="hidden space-y-2">
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="text-[10px] text-[#64748B]">Rows</label><input id="array-grid-rows" type="number" min="1" max="10" value="3" class="w-full border border-[#E2E8F0] rounded-lg px-2 py-1" /></div>
+            <div><label class="text-[10px] text-[#64748B]">Columns</label><input id="array-grid-cols" type="number" min="1" max="10" value="3" class="w-full border border-[#E2E8F0] rounded-lg px-2 py-1" /></div>
+            <div><label class="text-[10px] text-[#64748B]">Spacing X</label><input id="array-grid-sx" type="number" step="0.25" value="1.5" class="w-full border border-[#E2E8F0] rounded-lg px-2 py-1" /></div>
+            <div><label class="text-[10px] text-[#64748B]">Spacing Z</label><input id="array-grid-sz" type="number" step="0.25" value="1.5" class="w-full border border-[#E2E8F0] rounded-lg px-2 py-1" /></div>
+          </div>
+        </div>
+      </div>
+      <div class="px-4 py-3 border-t border-[#E2E8F0] bg-[#F8FAFC] flex justify-end">
+        <button id="btn-apply-array" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#3B82F6] hover:bg-[#2563EB] text-white">Generate Array</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 2D EXTRUDE / LATHE MODAL ==================== -->
+  <div id="extrude-modal" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl w-full max-w-md shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-[#334155]">2D Profile Extrude &amp; Lathe</h3>
+        <button id="close-extrude-modal" class="p-1 rounded-lg text-[#64748B] hover:bg-[#EFF6FF]">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <p class="text-[11px] text-[#64748B]">Click on the 2D grid to plot polygon points, or load a preset.</p>
+        <canvas id="extrude-canvas" width="280" height="220" class="w-full border border-[#E2E8F0] rounded-xl cursor-crosshair"></canvas>
+        <div class="flex items-center gap-1.5">
+          <button id="btn-extrude-preset-star" class="px-2 py-1 rounded bg-[#F1F5F9] hover:bg-[#EFF6FF] border border-[#E2E8F0]">Star</button>
+          <button id="btn-extrude-preset-bracket" class="px-2 py-1 rounded bg-[#F1F5F9] hover:bg-[#EFF6FF] border border-[#E2E8F0]">L-Bracket</button>
+          <button id="btn-extrude-clear" class="ml-auto px-2 py-1 rounded bg-[#EF4444]/10 text-[#EF4444] border border-[#EF4444]/25">Clear Points</button>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] text-[#64748B]">Operation</label>
+            <select id="extrude-mode" class="w-full border border-[#E2E8F0] rounded-lg px-2 py-1">
+              <option value="extrude">Extrude (Linear)</option>
+              <option value="lathe">Revolve 360° (Lathe)</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-[10px] text-[#64748B]">Extrude Depth</label>
+            <input id="extrude-depth" type="number" step="0.1" min="0.1" value="0.6" class="w-full border border-[#E2E8F0] rounded-lg px-2 py-1" />
+          </div>
+        </div>
+        <label class="flex items-center gap-2 cursor-pointer"><input id="extrude-bevel" type="checkbox" checked /><span>Smooth Bevel Edges</span></label>
+      </div>
+      <div class="px-4 py-3 border-t border-[#E2E8F0] bg-[#F8FAFC] flex justify-end">
+        <button id="btn-apply-extrude" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#3B82F6] hover:bg-[#2563EB] text-white">Create 3D Shape</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 3D TEXT MODAL ==================== -->
+  <div id="text3d-modal" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden">
+      <div class="px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between">
+        <h3 class="text-sm font-semibold text-[#334155]">Create 3D Text</h3>
+        <button id="close-text3d-modal" class="p-1 rounded-lg text-[#64748B] hover:bg-[#EFF6FF]">✕</button>
+      </div>
+      <div class="p-4 space-y-3 text-xs">
+        <div><label class="text-[11px] text-[#64748B]">Text</label><input id="text3d-input" type="text" value="3D" maxlength="24" class="w-full border border-[#E2E8F0] rounded-lg px-2.5 py-1.5" /></div>
+        <div class="grid grid-cols-3 gap-2">
+          <div><label class="text-[10px] text-[#64748B]">Size</label><input id="text3d-size" type="number" step="0.1" min="0.2" value="0.8" class="w-full border border-[#E2E8F0] rounded-lg px-2 py-1" /></div>
+          <div><label class="text-[10px] text-[#64748B]">Depth</label><input id="text3d-depth" type="number" step="0.05" min="0.05" value="0.25" class="w-full border border-[#E2E8F0] rounded-lg px-2 py-1" /></div>
+          <div><label class="text-[10px] text-[#64748B]">Color</label><input id="text3d-color" type="color" value="#3b82f6" class="w-full h-7 rounded" /></div>
+        </div>
+      </div>
+      <div class="px-4 py-3 border-t border-[#E2E8F0] bg-[#F8FAFC] flex justify-end">
+        <button id="btn-apply-text3d" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#3B82F6] hover:bg-[#2563EB] text-white">Add 3D Text</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== COMMAND PALETTE MODAL ==================== -->
+  <div id="command-palette-modal" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-sm flex items-start justify-center pt-20 p-4">
+    <div id="command-palette-panel" class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden">
+      <div class="p-3 border-b border-[#E2E8F0]">
+        <input id="command-palette-input" type="text" placeholder="Type a command or component name..." class="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-xs outline-none focus:border-[#3B82F6]" />
+      </div>
+      <div id="command-palette-list" class="max-h-72 overflow-y-auto p-2 space-y-0.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== KEYBOARD SHORTCUTS MODAL ==================== -->
+  <div id="shortcuts-modal" class="hidden fixed inset-0 z-50 bg-slate-900/35 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-[#FFFFFF] border border-[#E2E8F0] rounded-2xl w-full max-w-2xl shadow-2xl overflow-hidden max-h-[84vh] flex flex-col">
+      <div class="px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-sm font-semibold text-[#334155]">Keyboard Shortcuts</h3>
+          <p class="text-[11px] text-[#64748B]">See SHORTCUTS.md for complete reference notes</p>
+        </div>
+        <button id="close-shortcuts-modal" class="p-1 rounded-lg text-[#64748B] hover:bg-[#EFF6FF]">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+        <div class="space-y-1.5">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-[#3B82F6]">Arrow Keys (Active Tool Mode)</div>
+          <div class="flex justify-between"><span>Move X / Z (Move mode)</span><kbd class="font-mono text-[#64748B]">←→ / ↑↓</kbd></div>
+          <div class="flex justify-between"><span>Move Y Up / Down</span><kbd class="font-mono text-[#64748B]">Alt+↑ / ↓</kbd></div>
+          <div class="flex justify-between"><span>Fine Step (Move/Rot/Scale)</span><kbd class="font-mono text-[#64748B]">Shift+Arrows</kbd></div>
+          <div class="flex justify-between"><span>Rotate Y / X (Rotate mode)</span><kbd class="font-mono text-[#64748B]">←→ / ↑↓</kbd></div>
+          <div class="flex justify-between"><span>Rotate Z (Rotate mode)</span><kbd class="font-mono text-[#64748B]">Alt+← / →</kbd></div>
+          <div class="flex justify-between"><span>Scale Uniform / X (Scale)</span><kbd class="font-mono text-[#64748B]">↑↓ / ←→</kbd></div>
+          <div class="flex justify-between"><span>Scale Y / Z (Scale mode)</span><kbd class="font-mono text-[#64748B]">Alt / Ctrl+↑↓</kbd></div>
+          <div class="flex justify-between"><span>Quick Uniform Scale ±10%</span><kbd class="font-mono text-[#64748B]">[ / ]</kbd></div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-[#3B82F6]">Tools, Camera &amp; Toggles</div>
+          <div class="flex justify-between"><span>Move / Rotate / Scale</span><kbd class="font-mono text-[#64748B]">W / E / R</kbd></div>
+          <div class="flex justify-between"><span>World/Local • Snap • Grid • Surface</span><kbd class="font-mono text-[#64748B]">Q / X / G / U</kbd></div>
+          <div class="flex justify-between"><span>Iso / Front / Side / Top</span><kbd class="font-mono text-[#64748B]">1 / 2 / 3 / 4</kbd></div>
+          <div class="flex justify-between"><span>Focus Selected • Reset View</span><kbd class="font-mono text-[#64748B]">F / Home</kbd></div>
+          <div class="flex justify-between"><span>Drop to Floor (y = 0)</span><kbd class="font-mono text-[#64748B]">End / 0</kbd></div>
+          <div class="flex justify-between"><span>Ruler • Presentation • 3D Text</span><kbd class="font-mono text-[#64748B]">M / P / T</kbd></div>
+          <div class="flex justify-between"><span>Command Palette • Search</span><kbd class="font-mono text-[#64748B]">Ctrl+K / /</kbd></div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-[#3B82F6]">Selection &amp; Hierarchy</div>
+          <div class="flex justify-between"><span>Cycle Selection</span><kbd class="font-mono text-[#64748B]">Tab / Sh+Tab</kbd></div>
+          <div class="flex justify-between"><span>Select All / Invert</span><kbd class="font-mono text-[#64748B]">Ctrl+A / I</kbd></div>
+          <div class="flex justify-between"><span>Marquee Box Select</span><kbd class="font-mono text-[#64748B]">Shift+Drag</kbd></div>
+          <div class="flex justify-between"><span>Hide / Unhide All • Lock</span><kbd class="font-mono text-[#64748B]">H / Alt+H / L</kbd></div>
+          <div class="flex justify-between"><span>Edit Group Children</span><kbd class="font-mono text-[#64748B]">Dbl-Click / Enter</kbd></div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="text-[10px] font-semibold uppercase tracking-wider text-[#3B82F6]">Editing, Booleans &amp; Project</div>
+          <div class="flex justify-between"><span>Undo / Redo</span><kbd class="font-mono text-[#64748B]">Ctrl+Z / Y</kbd></div>
+          <div class="flex justify-between"><span>Copy / Paste / Duplicate</span><kbd class="font-mono text-[#64748B]">Ctrl+C/V/D</kbd></div>
+          <div class="flex justify-between"><span>Group / Ungroup</span><kbd class="font-mono text-[#64748B]">Ctrl+G / Sh+G</kbd></div>
+          <div class="flex justify-between"><span>Subtract / Union</span><kbd class="font-mono text-[#64748B]">B / Ctrl+B</kbd></div>
+          <div class="flex justify-between"><span>Mirror • Mirror Copy</span><kbd class="font-mono text-[#64748B]">Alt+M / Sh+Ctrl+M</kbd></div>
+          <div class="flex justify-between"><span>Save Project • Delete</span><kbd class="font-mono text-[#64748B]">Ctrl+S / Del</kbd></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RIGHT-CLICK CONTEXT MENU ==================== -->
+  <div id="context-menu" class="hidden fixed z-50 w-48 bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl shadow-xl p-1.5 space-y-0.5"></div>
+
   <!-- ==================== LIBRARY HOVER DETAILS POPOVER ==================== -->
   <div id="library-hover-popover"
     class="fixed z-50 w-72 bg-[#FFFFFF] border border-[#E2E8F0] rounded-xl shadow-xl p-3.5 pointer-events-none opacity-0 -translate-x-1 transition-all duration-150 ease-out hidden">
   </div>
 
+  <!-- ==================== BOTTOM STATUS BAR ==================== -->
+  <footer class="h-7 shrink-0 bg-[#FFFFFF] border-t border-[#E2E8F0] px-3 flex items-center justify-between text-[11px] text-[#64748B] z-20">
+    <div class="flex items-center gap-3">
+      <span id="status-tool" class="font-medium text-[#334155]">TRANSLATE (world)</span>
+      <span id="status-snap">Snap: OFF • Surface: ON</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <span id="status-selection">No selection</span>
+      <span class="hidden sm:inline text-[#94A3B8]">Shift+Drag: Box Select • Right-Click: Menu • ?: Help</span>
+    </div>
+  </footer>
+
   <!-- ==================== TOAST NOTIFICATION CONTAINER ==================== -->
-  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <div id="toast-container" class="fixed bottom-9 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- ==================== APPLICATION LOGIC ==================== -->
   <script src="assets/js/constants.js"></script>
   <script src="assets/js/utils.js"></script>
+  <script src="assets/js/storage.js"></script>
   <script src="assets/js/icons.js"></script>
   <script src="assets/js/catalog.js"></script>
   <script src="assets/js/state.js"></script>
   <script src="assets/js/workspace.js"></script>
+  <script src="assets/js/textures.js"></script>
   <script src="assets/js/objectFactory.js"></script>
+  <script src="assets/js/csg.js"></script>
+  <script src="assets/js/booleanOps.js"></script>
+  <script src="assets/js/modelingTools.js"></script>
+  <script src="assets/js/measure.js"></script>
   <script src="assets/js/selection.js"></script>
   <script src="assets/js/hierarchy.js"></script>
   <script src="assets/js/sceneOps.js"></script>
   <script src="assets/js/history.js"></script>
   <script src="assets/js/properties.js"></script>
   <script src="assets/js/actions.js"></script>
+  <script src="assets/js/templates.js"></script>
   <script src="assets/js/libraryPanel.js"></script>
   <script src="assets/js/projectManager.js"></script>
   <script src="assets/js/panels.js"></script>
+  <script src="assets/js/contextMenu.js"></script>
+  <script src="assets/js/commandPalette.js"></script>
   <script src="assets/js/shortcuts.js"></script>
   <script src="assets/js/main.js"></script>
 
@@ -855,7 +1222,33 @@
     import * as THREE from 'three';
     import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     import { TransformControls } from 'three/addons/controls/TransformControls.js';
+
     window.App3D.boot({ THREE, OrbitControls, TransformControls });
+
+    Promise.allSettled([
+      import('three/addons/environments/RoomEnvironment.js'),
+      import('three/addons/exporters/GLTFExporter.js'),
+      import('three/addons/exporters/STLExporter.js'),
+      import('three/addons/exporters/OBJExporter.js'),
+      import('three/addons/loaders/GLTFLoader.js'),
+      import('three/addons/loaders/STLLoader.js'),
+      import('three/addons/loaders/OBJLoader.js'),
+      import('three/addons/loaders/FontLoader.js'),
+      import('three/addons/geometries/TextGeometry.js')
+    ]).then((optionalMods) => {
+      const pick = (idx, key) => optionalMods[idx]?.status === 'fulfilled' ? optionalMods[idx].value[key] : null;
+      window.App3D.registerAddons?.({
+        RoomEnvironment: pick(0, 'RoomEnvironment'),
+        GLTFExporter: pick(1, 'GLTFExporter'),
+        STLExporter: pick(2, 'STLExporter'),
+        OBJExporter: pick(3, 'OBJExporter'),
+        GLTFLoader: pick(4, 'GLTFLoader'),
+        STLLoader: pick(5, 'STLLoader'),
+        OBJLoader: pick(6, 'OBJLoader'),
+        FontLoader: pick(7, 'FontLoader'),
+        TextGeometry: pick(8, 'TextGeometry')
+      });
+    });
   </script>
 </body>
 

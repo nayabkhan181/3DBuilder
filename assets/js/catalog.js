@@ -1028,4 +1028,22 @@ registerCategory('Science & Laboratory Equipment', [
     ]
   }
 ]);
+
+// --- 26. Studio Lights ---
+registerCategory('Studio Lights', [
+  {
+    type: 'point_light', name: 'Point Light', subcategory: 'Lights', defaultColor: '#fef08a', icon: ICONS.lamp,
+    parts: [
+      { geo: 'sphere', args: [0.22, 16, 14], pos: [0, 1.2, 0] },
+      { geo: 'cylinder', args: [0.1, 0.14, 0.18, 12], pos: [0, 0.98, 0], accent: true, color: '#64748b' }
+    ]
+  },
+  {
+    type: 'spot_light', name: 'Spot Light', subcategory: 'Lights', defaultColor: '#fde047', icon: ICONS.lamp,
+    parts: [
+      { geo: 'cone', args: [0.28, 0.45, 16], pos: [0, 1.5, 0], rot: [Math.PI, 0, 0], accent: true, color: '#334155' },
+      { geo: 'sphere', args: [0.16, 14, 12], pos: [0, 1.32, 0] }
+    ]
+  }
+]);
 })();
